@@ -102,17 +102,17 @@ export function publicFooter() {
 }
 
 const NAV = [
-  ['/app/catalog', 'Service catalog'],
-  ['/app/profile', 'Provider profile'],
-  ['/app/calendar', 'Calendar'],
-  ['/app/booking', 'Booking'],
-  ['/app/payments', 'Payment/deposit'],
-  ['/app/reschedule', 'Reschedule/cancel'],
-  ['/app/waitlist', 'Waitlist'],
-  ['/app/reminders', 'Reminders'],
-  ['/app/reviews', 'Reviews'],
-  ['/app/reports', 'Reports'],
-  ['/app/admin', 'Admin'],
+  ['/app/catalog', 'القائمة'],
+  ['/app/profile', 'الملف الشخصي لمقدم الخدمة'],
+  ['/app/calendar', 'الكالندر'],
+  ['/app/booking', 'الحجوزات'],
+  ['/app/payments', 'الدفع والعربون'],
+  ['/app/reschedule', 'إعادة الجدولة والإلغاء'],
+  ['/app/waitlist', 'قائمة الانتظار'],
+  ['/app/reminders', 'التذكيرات'],
+  ['/app/reviews', 'التقييمات'],
+  ['/app/reports', 'التقارير'],
+  ['/app/admin', 'الإدارة'],
 ];
 
 export function adminShell({ user, title, active, content, flash = '', error = '' }) {
@@ -137,7 +137,7 @@ export function adminShell({ user, title, active, content, flash = '', error = '
       <h1>${esc(title)}</h1>
       <button class="icon-btn" type="button" title="التنبيهات">${icon('bell', 18)}<span class="dot">3</span></button>
       <span class="lang-pill">${globeIcon()}<span>عربي | EN</span></span>
-      <span class="user-chip"><span class="avatar">👤</span>${esc(user.job_title)}</span>
+      <span class="user-chip"><span class="avatar">${icon('user', 15)}</span>${esc(user.job_title)}</span>
     </header>
     <div class="content">
       ${flash ? `<div class="alert alert-ok">${esc(flash)}</div>` : ''}

@@ -32,7 +32,7 @@ Roles are enforced on the server: the dashboard rejects the staff and customer r
 | 1 | Landing page | `/` |
 | 2 | Sign in | `/login` |
 | 3 | Dashboard (overview) | `/app` |
-| 4 | Service catalog | `/app/catalog` |
+| 4 | القائمة (service catalog) | `/app/catalog` |
 | 5 | Provider profile | `/app/profile` |
 | 6 | Calendar | `/app/calendar` |
 | 7 | Booking | `/app/booking` |
@@ -91,6 +91,6 @@ Pexels photo IDs: 4952620, 13138585, 6135695, 33671149, 7643802, 20302331, 16122
 
 ## Notes
 
-- Sidebar labels stay in English to match the approved mockup; everything else is Arabic RTL.
+- The whole interface is Arabic RTL, including the dashboard sidebar.
 - The phone-role screens keep the emoji the mockup shows; every other surface uses SVG icons and real photography.
 - Demo credentials are seeded in plain sight on the sign-in page, which is intentional for review.
