@@ -70,7 +70,7 @@ export function brandLockup({ size = 26, href = '/', wordmark = true } = {}) {
 
 export function langSwitch(path = '/') {
   const en = isEn();
-  return `<a class="lang-switch" href="/lang/${en ? 'ar' : 'en'}?next=${encodeURIComponent(path)}" aria-label="${en ? 'Switch to Arabic' : 'Switch to English'}">${globeIcon()}<span>${en ? 'عربي' : 'EN'}</span></a>`;
+  return `<a class="lang-switch" href="/lang/${en ? 'ar' : 'en'}?next=${encodeURIComponent(path)}" aria-label="${en ? 'Switch to Arabic' : 'Switch to English'}">${globeIcon()}<span>${en ? '&#1593;&#1585;&#1576;&#1610;' : 'EN'}</span></a>`;
 }
 
 export function publicNav({ active = '' } = {}) {

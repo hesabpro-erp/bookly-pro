@@ -235,7 +235,7 @@ const server = http.createServer(async (req, res) => {
       }
 
       if (pathname === '/app/catalog') {
-        sendHtml(res, admin.catalogPage({ user, services: q.servicesList(), stats: q.serviceStats(), flash: msg }));
+        sendHtml(res, admin.catalogPage({ user, services: q.servicesList(), stats: q.serviceStats(), flash: msg, error: err }));
         return;
       }
 
@@ -339,6 +339,38 @@ const server = http.createServer(async (req, res) => {
             error: err,
           })
         );
+        return;
+      }
+
+      if (pathname === '/app/catalog/delete' && req.method === 'POST') {
+        const body = await readBody(req);
+        const id = Number(body.get('id') || 0);
+        const svc = one('SELECT * FROM services WHERE id = ?', id);
+        if (!svc) {
+          redirect(res, `/app/catalog?err=${encodeURIComponent('الخدمة غير موجودة')}`);
+          return;
+        }
+        const booked = one('SELECT count(*) AS n FROM bookings WHERE service_id = ?', id).n;
+        if (booked > 0) {
+          redirect(res, `/app/catalog?err=${encodeURIComponent(`مش ممكن نحذف ${svc.name}: عليها ${booked} حجز. الخدمة اللي عليها حجوزات بتفضل في الكتالوج.`)}`);
+          return;
+        }
+        run('DELETE FROM services WHERE id = ?', id);
+        redirect(res, `/app/catalog?msg=${encodeURIComponent(`تم حذف ${svc.name}`)}`);
+        return;
+      }
+
+      if (pathname === '/app/confirm' && req.method === 'GET' && url.searchParams.get('kind') === 'service') {
+        const id = Number(url.searchParams.get('id'));
+        const svc = one('SELECT * FROM services WHERE id = ?', id);
+        if (!svc) return redirect(res, '/app/catalog?err=' + encodeURIComponent('الخدمة غير موجودة'));
+        sendHtml(res, admin.confirmPage({
+          user,
+          kind: 'service',
+          row: svc,
+          label: svc.name,
+          detail: `${svc.category} · ${svc.price} EGP`,
+        }));
         return;
       }
 

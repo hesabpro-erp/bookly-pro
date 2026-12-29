@@ -89,7 +89,7 @@ export function dashboardPage({ user, kpis, series, featured, upcoming = [], fla
   return adminShell({ user, title: 'لوحة التحكم', active: '/app/catalog', content, flash });
 }
 
-export function catalogPage({ user, services, stats, flash }) {
+export function catalogPage({ user, services, stats, flash, error }) {
   const content = `
   <div class="kpi-grid four">
     ${kpi('خدمات الكتالوج', num(stats.total), 'نشطة على الموقع')}
@@ -114,12 +114,13 @@ export function catalogPage({ user, services, stats, flash }) {
         <div class="stat-line"><span>عدد الحجوزات</span><b>${esc(num(s.bookings))}</b></div>
         <div class="stat-line"><span>الإيراد</span><b>${esc(money(s.revenue))}</b></div>
         <div class="cell-muted" style="padding-top:10px">${esc(s.description)}</div>
+        <div style="padding-top:10px;text-align:end"><a class="btn btn-sm btn-outline" href="/app/confirm?kind=service&id=${s.id}">حذف</a></div>
       </div>`
       )
       .join('\n    ')}
   </div>`;
 
-  return adminShell({ user, title: 'كتالوج الخدمات', active: '/app/catalog', content, flash });
+  return adminShell({ user, title: 'كتالوج الخدمات', active: '/app/catalog', content, flash, error });
 }
 
 export function profilePage({ user, providers, stats, flash }) {
@@ -297,15 +298,15 @@ export function paymentsPage({ user, payments, summary, flash }) {
 export function confirmPage({ user, kind, row, label, detail }) {
   const content = `
   <div class="card" style="max-width:560px;margin:0 auto">
-    <div class="card-head"><h3>تأكيد الإلغاء</h3></div>
+    <div class="card-head"><h3>${kind === 'service' ? 'تأكيد الحذف' : 'تأكيد الإلغاء'}</h3></div>
     <div class="card-body">
-      <p style="font-size:15px;margin-bottom:6px">${kind === 'booking' ? 'إلغاء الحجز نهائيًا؟' : 'حذف نهائيًا؟'}</p>
+      <p style="font-size:15px;margin-bottom:6px">${kind === 'booking' ? 'إلغاء الحجز نهائيًا؟' : 'حذف الخدمة نهائيًا؟'}</p>
       <p style="font-size:15px;margin-bottom:6px"><b>${esc(label)}</b></p>
       <p class="cell-muted" style="margin-bottom:18px">${esc(detail)}</p>
       <div style="display:flex;gap:10px">
-        <form method="post" action="/app/reschedule/cancel">
+        <form method="post" action="${kind === 'service' ? '/app/catalog/delete' : '/app/reschedule/cancel'}">
           <input type="hidden" name="id" value="${row.id}" />
-          <button class="btn" type="submit" style="background:#be123c;border-color:#be123c">ألغِ الحجز</button>
+          <button class="btn" type="submit" style="background:#be123c;border-color:#be123c">${kind === 'service' ? 'احذف الخدمة' : 'ألغِ الحجز'}</button>
         </form>
         <a class="btn btn-outline" href="/app/reschedule">رجوع</a>
       </div>
