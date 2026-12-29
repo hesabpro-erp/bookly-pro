@@ -30,10 +30,10 @@ function scan(html, path) {
   }
 }
 
-for (const role of ['owner', 'staff', 'customer']) {
+for (const role of ['admin', 'staff', 'customer']) {
   let cookie;
   try { cookie = await session(role); } catch { continue; }
-  const routes = role === 'owner' ? OWNER : role === 'staff' ? PROVIDER : CUSTOMER;
+  const routes = role === 'admin' ? OWNER : role === 'staff' ? PROVIDER : CUSTOMER;
   for (const p of routes) {
     try { scan(await grab(p, cookie), p); } catch (e) { console.error(`fail ${p}: ${e.message}`); }
   }
