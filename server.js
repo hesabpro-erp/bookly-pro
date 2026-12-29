@@ -185,7 +185,17 @@ function paging(url, perPage, total, path, keep = {}) {
   const page = Math.min(Math.max(1, Number(url.searchParams.get('page') || 1) || 1), pages);
   const hrefFor = (n) => {
     const q = new URLSearchParams();
-    for (const [k, v] of Object.entries(keep)) if (v) q.set(k, v);
+    // Every filter the reader arrived with travels with the page number. A pager
+    // built from the page and the language alone hands back a different list on
+    // page 2, which reads as a correct page of the wrong data.
+    for (const [k, v] of url.searchParams) {
+      if (k === 'page' || k === 'lang' || k === 'msg' || k === 'err') continue;
+      if (v) q.set(k, v);
+    }
+    for (const [k, v] of Object.entries(keep)) {
+      if (v) q.set(k, v);
+      else q.delete(k);
+    }
     if (n > 1) q.set('page', String(n));
     const lang = getLang();
     if (lang) q.set('lang', lang);
@@ -302,8 +312,9 @@ const server = http.createServer(async (req, res) => {
 
       if (pathname === '/app/calendar') {
         const day = url.searchParams.get('day') || todayIso();
-        // the day is a filter: the pager has to carry it, or page 2 shows another day
-        const calPaging = paging(url, 24, q.bookingsForCount(day), '/app/calendar', { day: day === todayIso() ? '' : day });
+        // the day is a filter and the pager carries it, today included: the link
+        // names the day it is paging, so it never depends on what today happens to be
+        const calPaging = paging(url, 24, q.bookingsForCount(day), '/app/calendar');
         sendHtml(
           res,
           admin.calendarPage({
