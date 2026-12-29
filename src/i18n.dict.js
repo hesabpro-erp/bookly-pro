@@ -309,4 +309,9 @@ export default {
   'رجوع': 'Back',
   'حذف نهائيًا؟': 'Delete permanently?',
   'كل الحجوزات': 'All bookings',
+  'منصة حجز مواعيد عربية: كتالوج خدمات، تقويم، عربون أونلاين، تذكيرات، إعادة جدولة وقائمة انتظار — مع تطبيق لمقدم الخدمة وتطبيق للعميل.':
+    'An Arabic appointment booking platform: service catalogue, calendar, online deposit, reminders, rescheduling and a waitlist, with a provider app and a customer app.',
+  'دخول Bookly Pro بحساب مديرة المنصة أو مقدم الخدمة أو العميل.':
+    'Sign in to Bookly Pro as the platform manager, a provider or a customer.',
+  'حجوزات': 'Bookings',
 };

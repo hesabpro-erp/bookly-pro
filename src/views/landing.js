@@ -1,6 +1,18 @@
 import { doc, publicNav, publicFooter, esc, icon } from './layout.js';
 import { num, arDayMonth } from '../format.js';
 
+// Three labels from the series itself, formatted by the same helper the tooltips use.
+function axis(series) {
+  if (!series || !series.length) return '';
+  const at = (i) => arDayMonth(series[Math.min(i, series.length - 1)].day);
+  const mid = Math.floor((series.length - 1) / 2);
+  return `<div class="mini-axis"><span>${esc(at(0))}</span><span>${esc(at(mid))}</span><span>${esc(at(series.length - 1))}</span></div>`;
+}
+
+function legend(label) {
+  return `<div class="chart-legend"><span class="dot"></span>${esc(label)}</div>`;
+}
+
 function bars(series, cls = 'mini-bars') {
   const max = Math.max(...series.map((s) => s.total), 1);
   return `<div class="${cls}">
@@ -33,6 +45,8 @@ export function landingPage({ kpis, series, featured }) {
           <div class="mini-kpi"><div class="v">${kpis.rating}</div><div class="l">التقييم</div></div>
         </div>
         ${bars(series.slice(-12))}
+        ${axis(series.slice(-12))}
+        ${legend('حجوزات')}
       </div>
     </div>
     <div class="hero-phone">
@@ -121,10 +135,12 @@ export function landingPage({ kpis, series, featured }) {
           .map((s, i) => {
             const max = Math.max(...series.map((x) => x.total), 1);
             const h = Math.max(8, Math.round((s.total / max) * 100));
-            return `<div class="col"><div class="val">${esc(num(s.total))}</div><div class="bar bar-teal" style="height:${h}%" title="${esc(arDayMonth(s.day))}"></div></div>`;
+            return `<div class="col"><div class="val">${esc(num(s.total))}</div><div class="bar bar-teal" style="height:${h}%" title="${esc(arDayMonth(s.day))} · ${esc(num(s.total))} ${esc('حجز')}"></div></div>`;
           })
           .join('\n        ')}
       </div>
+      ${axis(series)}
+      ${legend('حجوزات')}
     </div>
   </section>
 

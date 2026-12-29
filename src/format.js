@@ -13,12 +13,12 @@ const nf2 = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFr
 // Currency is formatted from the value, never looked up in the dictionary.
 export function money(value, currency) {
   const n = Number(value || 0);
-  return `${nf.format(n)} ${currency || (isEn() ? 'EGP' : 'ج')}`;
+  return `${nf.format(n)}\u00a0${currency || (isEn() ? 'EGP' : 'ج')}`;
 }
 
 export function money2(value, currency) {
   const n = Number(value || 0);
-  return `${nf2.format(n)} ${currency || (isEn() ? 'EGP' : 'ج')}`;
+  return `${nf2.format(n)}\u00a0${currency || (isEn() ? 'EGP' : 'ج')}`;
 }
 
 export function num(value) {

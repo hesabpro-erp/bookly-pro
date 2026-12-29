@@ -60,7 +60,7 @@ export function dashboardPage({ user, kpis, series, featured, upcoming = [], fla
             <td>${esc(b.provider)}</td>
             <td>${esc(arDayMonth(b.day))}</td>
             <td>${esc(arClock(b.time))}</td>
-            <td>${esc(money(b.amount))}</td>
+            <td class="money">${esc(money(b.amount))}</td>
           </tr>`
             )
             .join('\n          ')}
@@ -192,7 +192,7 @@ export function calendarPage({ user, days, bookings, day, stats, flash }) {
               <td>${esc(b.service)}</td>
               <td class="cell-muted">${esc(b.provider)}</td>
               <td class="cell-muted">${esc(b.branch)}</td>
-              <td>${esc(money(b.amount))}</td>
+              <td class="money">${esc(money(b.amount))}</td>
               <td>${chip(b.status)}</td>
             </tr>`
             )
