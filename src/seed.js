@@ -170,7 +170,13 @@ export function seed() {
     ref += 1;
     const svc = serviceRow(serviceId);
     const prov = providerRow(providerId);
-    const created = createdAt || new Date(`${day}T${time}:00`).toISOString();
+    // created_at is when the booking was taken, never the appointment time: a booking for
+    // next week was still made in the past, and its payment is dated the same day.
+    const apptAt = new Date(`${day}T${time}:00`).getTime();
+    const leadMs = (1 + (ref % 3)) * 86400000;
+    const latestPast = Date.now() - (1 + (ref % 40)) * 3600000;
+    const createdMs = Math.min(apptAt - leadMs, latestPast);
+    const created = createdAt || new Date(createdMs).toISOString();
     const res = insBooking.run(
       `BK-${ref}`,
       customerId,
