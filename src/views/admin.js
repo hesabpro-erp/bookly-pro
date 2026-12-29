@@ -1,4 +1,4 @@
-import { adminShell, esc } from './layout.js';
+import { adminShell, esc, pager } from './layout.js';
 import {
   BOOKING_STATUS, BOOKING_SOURCE, PAY_KIND, PAY_METHOD, PAY_STATUS,
   REMINDER_CHANNEL, REMINDER_STATUS, REVIEW_STATUS, WAITLIST_STATUS, WAITLIST_WINDOW,
@@ -95,7 +95,7 @@ export function dashboardPage({ user, kpis, series, featured, upcoming = [], fla
   return adminShell({ user, title: 'لوحة التحكم', active: '/app/catalog', content, flash });
 }
 
-export function catalogPage({ user, services, stats, flash, error }) {
+export function catalogPage({ user, services, stats, flash, error, pagination = null }) {
   const content = `
   <div class="kpi-grid four">
     ${kpi('خدمات الكتالوج', num(stats.total), 'نشطة على الموقع')}
@@ -105,7 +105,7 @@ export function catalogPage({ user, services, stats, flash, error }) {
   </div>
 
   <div class="card" style="margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px">
-    <div class="cell-muted">${esc('الخدمات اللي بتظهر في الكتالوج وبتتحجز منها.')}</div>
+    <div class="cell-muted">${esc('الخدمات اللي بتظهر في الكتالوج وبتتحجز منها.')}${pagination ? ` · ${esc('عرض')} ${esc(num(services.length))} ${esc('من')} ${esc(num(pagination.total))}` : ''}</div>
     <a class="btn" href="/app/catalog/new">${esc('خدمة جديدة')}</a>
   </div>
 
@@ -129,7 +129,8 @@ export function catalogPage({ user, services, stats, flash, error }) {
       </div>`
       )
       .join('\n    ')}
-  </div>`;
+  </div>
+  ${pager(pagination)}`;
 
   return adminShell({ user, title: 'كتالوج الخدمات', active: '/app/catalog', content, flash, error });
 }
@@ -194,7 +195,7 @@ export function profilePage({ user, providers, stats, flash }) {
   return adminShell({ user, title: 'ملفات مقدمي الخدمة', active: '/app/profile', content, flash });
 }
 
-export function calendarPage({ user, days, bookings, day, stats, flash }) {
+export function calendarPage({ user, days, bookings, day, stats, flash, pagination = null }) {
   const label = day === todayIso() ? 'اليوم' : `${arWeekday(day)} ${arDayMonth(day)}`;
   const content = `
   <div class="kpi-grid">
@@ -219,7 +220,7 @@ export function calendarPage({ user, days, bookings, day, stats, flash }) {
   </div>
 
   <div class="card">
-    <div class="card-head"><h3>حجوزات ${esc(label)} — ${esc(num(bookings.length))}</h3></div>
+    <div class="card-head"><h3>حجوزات ${esc(label)}${pagination ? ` — ${esc('عرض')} ${esc(num(bookings.length))} ${esc('من')} ${esc(num(pagination.total))}` : ` — ${esc(num(bookings.length))}`}</h3></div>
     <div class="table-wrap">
       <table class="data">
         <thead><tr><th>الوقت</th><th>العميل</th><th>الخدمة</th><th>مقدم الخدمة</th><th>الفرع</th><th>المبلغ</th><th>الحالة</th></tr></thead>
@@ -240,6 +241,7 @@ export function calendarPage({ user, days, bookings, day, stats, flash }) {
         </tbody>
       </table>
     </div>
+    ${pager(pagination)}
   </div>`;
 
   return adminShell({ user, title: 'التقويم', active: '/app/calendar', content, flash });
@@ -294,7 +296,7 @@ export function bookingPage({ user, upcoming, stats, services, providers, flash,
   return adminShell({ user, title: 'الحجز', active: '/app/booking', content, flash, error });
 }
 
-export function paymentsPage({ user, payments, summary, flash }) {
+export function paymentsPage({ user, payments, summary, flash, pagination = null }) {
   const content = `
   <div class="kpi-grid">
     ${kpi('عربون محصّل', money(summary.deposits), `${num(summary.depositCount)} حجز دفع عربون`, 'up')}
@@ -303,7 +305,7 @@ export function paymentsPage({ user, payments, summary, flash }) {
   </div>
 
   <div class="card">
-    <div class="card-head"><h3>سجل المدفوعات</h3><span class="muted">آخر ${esc(num(payments.length))} حركة</span></div>
+    <div class="card-head"><h3>سجل المدفوعات</h3><span class="muted">${pagination ? `${esc('عرض')} ${esc(num(payments.length))} ${esc('من')} ${esc(num(pagination.total))}` : `آخر ${esc(num(payments.length))} حركة`}</span></div>
     <div class="table-wrap">
       <table class="data">
         <thead><tr><th>الحجز</th><th>العميل</th><th>الخدمة</th><th>النوع</th><th>الطريقة</th><th>المبلغ</th><th>الحالة</th><th>التاريخ</th></tr></thead>
@@ -325,6 +327,7 @@ export function paymentsPage({ user, payments, summary, flash }) {
         </tbody>
       </table>
     </div>
+    ${pager(pagination)}
   </div>`;
 
   return adminShell({ user, title: 'المدفوعات والعربون', active: '/app/payments', content, flash });
@@ -396,7 +399,7 @@ export function reschedulePage({ user, upcoming, stats, flash, error }) {
   return adminShell({ user, title: 'إعادة الجدولة والإلغاء', active: '/app/reschedule', content, flash, error });
 }
 
-export function waitlistPage({ user, rows, stats, flash }) {
+export function waitlistPage({ user, rows, stats, flash, pagination = null }) {
   const content = `
   <div class="kpi-grid">
     ${kpi('في قائمة الانتظار', num(stats.waiting), 'مستنيين ميعاد')}
@@ -405,7 +408,7 @@ export function waitlistPage({ user, rows, stats, flash }) {
   </div>
 
   <div class="card">
-    <div class="card-head"><h3>قائمة الانتظار</h3><span class="muted">${esc(num(stats.total))} طلب</span></div>
+    <div class="card-head"><h3>قائمة الانتظار</h3><span class="muted">${pagination ? `${esc('عرض')} ${esc(num(rows.length))} ${esc('من')} ${esc(num(pagination.total))} ${esc('طلب')}` : `${esc(num(stats.total))} طلب`}</span></div>
     <div class="table-wrap">
       <table class="data">
         <thead><tr><th>العميل</th><th>الخدمة</th><th>مقدم الخدمة</th><th>اليوم المطلوب</th><th>الفترة</th><th>الحالة</th><th></th></tr></thead>
@@ -432,12 +435,13 @@ export function waitlistPage({ user, rows, stats, flash }) {
         </tbody>
       </table>
     </div>
+    ${pager(pagination)}
   </div>`;
 
   return adminShell({ user, title: 'قائمة الانتظار', active: '/app/waitlist', content, flash });
 }
 
-export function remindersPage({ user, rows, stats, flash }) {
+export function remindersPage({ user, rows, stats, flash, pagination = null }) {
   const content = `
   <div class="kpi-grid">
     ${kpi('تذكيرات مرسلة', num(stats.sent), 'واتساب و SMS', 'up')}
@@ -446,7 +450,7 @@ export function remindersPage({ user, rows, stats, flash }) {
   </div>
 
   <div class="card">
-    <div class="card-head"><h3>التذكيرات</h3><span class="muted">بتتبعت قبل الموعد بيوم</span></div>
+    <div class="card-head"><h3>التذكيرات</h3><span class="muted">${pagination ? `${esc('عرض')} ${esc(num(rows.length))} ${esc('من')} ${esc(num(pagination.total))} ${esc('تذكير')}` : 'بتتبعت قبل الموعد بيوم'}</span></div>
     <div class="table-wrap">
       <table class="data">
         <thead><tr><th>العميل</th><th>الخدمة</th><th>الموعد</th><th>القناة</th><th>وقت الإرسال</th><th>الحالة</th><th></th></tr></thead>
@@ -473,12 +477,13 @@ export function remindersPage({ user, rows, stats, flash }) {
         </tbody>
       </table>
     </div>
+    ${pager(pagination)}
   </div>`;
 
   return adminShell({ user, title: 'التذكيرات', active: '/app/reminders', content, flash });
 }
 
-export function reviewsPage({ user, rows, stats, flash }) {
+export function reviewsPage({ user, rows, stats, flash, pagination = null }) {
   const stars = (n) => '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n);
   const content = `
   <div class="kpi-grid">
@@ -488,7 +493,7 @@ export function reviewsPage({ user, rows, stats, flash }) {
   </div>
 
   <div class="card">
-    <div class="card-head"><h3>تقييمات العملاء</h3><span class="muted">آخر ${esc(num(rows.length))} تقييم</span></div>
+    <div class="card-head"><h3>تقييمات العملاء</h3><span class="muted">${pagination ? `${esc('عرض')} ${esc(num(rows.length))} ${esc('من')} ${esc(num(pagination.total))} ${esc('تقييم')}` : `آخر ${esc(num(rows.length))} تقييم`}</span></div>
     ${rows
       .map(
         (r) => `<div class="msg-row">
@@ -508,7 +513,8 @@ export function reviewsPage({ user, rows, stats, flash }) {
       </div>`
       )
       .join('\n    ')}
-  </div>`;
+  </div>
+  ${pager(pagination)}`;
 
   return adminShell({ user, title: 'التقييمات', active: '/app/reviews', content, flash });
 }

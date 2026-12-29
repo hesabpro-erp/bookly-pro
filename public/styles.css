@@ -2509,3 +2509,10 @@ body {
 /* catalogue cards share one height, so the delete control sits on the same line across a row */
 .doc-card-lg { display: flex; flex-direction: column; }
 .doc-card-lg .card-actions { margin-top: auto; padding-top: 10px; text-align: end; }
+
+/* pager under a list: previous, current page of total, next */
+.pager { display: flex; align-items: center; gap: 10px; justify-content: center; padding: 14px 0 4px; }
+.page-step { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border: 1px solid #f0e2e6; border-radius: 8px; font-size: 13.5px; color: #be123c; background: #fff; }
+.page-step:hover { background: #fdf2f4; }
+.page-step.is-off { color: #d8c7cc; border-color: #f6eef0; background: #fdfbfc; }
+.page-now { font-size: 13.5px; color: #6d5b62; }

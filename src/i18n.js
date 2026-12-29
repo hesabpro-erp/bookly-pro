@@ -28,6 +28,8 @@ const CHANNEL = { 'اتصال': 'Call', 'واتساب': 'WhatsApp', 'الموق�
 const ARW = '[\u0600-\u06FF][\u0600-\u06FF ]*';
 
 export const PATTERNS = [
+  // the pager's position line
+  [/^صفحة (\d+) من (\d+)$/, (m, page, pages) => `Page ${page} of ${pages}`],
   [/^مش ممكن نحذف (.+): عليها (\d+) حجز\. الخدمة اللي عليها حجوزات بتفضل في الكتالوج\.$/, (m, name, n) =>
     `Cannot delete ${tr(name)}: it has ${n} bookings. A service with bookings stays in the catalogue.`],
   // The refusal lists everything holding the service, joined with و; each count is

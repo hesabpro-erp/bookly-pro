@@ -178,6 +178,23 @@ function createBooking({ customerId, serviceId, providerId, day, time, status = 
   return { ok: true, id, service: svc.name, price: svc.price };
 }
 
+// Every paged list reads its page from the URL, clamps it to the real range, and hands the
+// view a pager that keeps the current filters and the language in its links.
+function paging(url, perPage, total, path, keep = {}) {
+  const pages = Math.max(1, Math.ceil(total / perPage));
+  const page = Math.min(Math.max(1, Number(url.searchParams.get('page') || 1) || 1), pages);
+  const hrefFor = (n) => {
+    const q = new URLSearchParams();
+    for (const [k, v] of Object.entries(keep)) if (v) q.set(k, v);
+    if (n > 1) q.set('page', String(n));
+    const lang = getLang();
+    if (lang) q.set('lang', lang);
+    const qs = q.toString();
+    return qs ? `${path}?${qs}` : path;
+  };
+  return { page, pages, total, perPage, offset: (page - 1) * perPage, hrefFor };
+}
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   // A mangled link must land on the 404 page, not throw before the handler can answer.
@@ -272,7 +289,9 @@ const server = http.createServer(async (req, res) => {
       }
 
       if (pathname === '/app/catalog') {
-        sendHtml(res, admin.catalogPage({ user, services: q.servicesList(), stats: q.serviceStats(), flash: msg, error: err }));
+        const total = q.servicesCount();
+        const p = paging(url, 24, total, '/app/catalog');
+        sendHtml(res, admin.catalogPage({ user, services: q.servicesList(p.perPage, p.offset), stats: q.serviceStats(), flash: msg, error: err, pagination: p }));
         return;
       }
 
@@ -283,12 +302,15 @@ const server = http.createServer(async (req, res) => {
 
       if (pathname === '/app/calendar') {
         const day = url.searchParams.get('day') || todayIso();
+        // the day is a filter: the pager has to carry it, or page 2 shows another day
+        const calPaging = paging(url, 24, q.bookingsForCount(day), '/app/calendar', { day: day === todayIso() ? '' : day });
         sendHtml(
           res,
           admin.calendarPage({
             user,
             days: q.calendarDays(7),
-            bookings: q.bookingsFor(day),
+            bookings: q.bookingsFor(day, calPaging.perPage, calPaging.offset),
+            pagination: calPaging,
             day,
             stats: q.bookingStats(),
             flash: msg,
@@ -349,7 +371,9 @@ const server = http.createServer(async (req, res) => {
       }
 
       if (pathname === '/app/payments') {
-        sendHtml(res, admin.paymentsPage({ user, payments: q.paymentsList(30), summary: q.paymentSummary(), flash: msg }));
+        const total = q.paymentsCount();
+        const p = paging(url, 30, total, '/app/payments');
+        sendHtml(res, admin.paymentsPage({ user, payments: q.paymentsList(p.perPage, p.offset), summary: q.paymentSummary(), flash: msg, pagination: p }));
         return;
       }
 
@@ -487,7 +511,9 @@ const server = http.createServer(async (req, res) => {
       }
 
       if (pathname === '/app/waitlist') {
-        sendHtml(res, admin.waitlistPage({ user, rows: q.waitlistList(20), stats: q.waitlistStats(), flash: msg }));
+        const total = q.waitlistCount();
+        const p = paging(url, 20, total, '/app/waitlist');
+        sendHtml(res, admin.waitlistPage({ user, rows: q.waitlistList(p.perPage, p.offset), stats: q.waitlistStats(), flash: msg, pagination: p }));
         return;
       }
 
@@ -499,7 +525,9 @@ const server = http.createServer(async (req, res) => {
       }
 
       if (pathname === '/app/reminders') {
-        sendHtml(res, admin.remindersPage({ user, rows: q.remindersList(20), stats: q.reminderStats(), flash: msg }));
+        const total = q.remindersCount();
+        const p = paging(url, 20, total, '/app/reminders');
+        sendHtml(res, admin.remindersPage({ user, rows: q.remindersList(p.perPage, p.offset), stats: q.reminderStats(), flash: msg, pagination: p }));
         return;
       }
 
@@ -511,7 +539,9 @@ const server = http.createServer(async (req, res) => {
       }
 
       if (pathname === '/app/reviews') {
-        sendHtml(res, admin.reviewsPage({ user, rows: q.reviewsList(14), stats: q.reviewStats(), flash: msg }));
+        const total = q.reviewsCount();
+        const p = paging(url, 20, total, '/app/reviews');
+        sendHtml(res, admin.reviewsPage({ user, rows: q.reviewsList(p.perPage, p.offset), stats: q.reviewStats(), flash: msg, pagination: p }));
         return;
       }
 

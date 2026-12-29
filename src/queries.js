@@ -45,13 +45,18 @@ export function featuredServices() {
   }));
 }
 
-export function servicesList() {
+export function servicesList(limit = 24, offset = 0) {
   return all(
     `SELECT s.*,
             (SELECT count(*) FROM bookings b WHERE b.service_id = s.id) AS bookings,
             (SELECT coalesce(sum(amount),0) FROM bookings b WHERE b.service_id = s.id AND b.status = 'completed') AS revenue
-     FROM services s ORDER BY s.id`
+     FROM services s ORDER BY s.id LIMIT ? OFFSET ?`,
+    limit, offset
   );
+}
+
+export function servicesCount() {
+  return one('SELECT count(*) AS n FROM services').n;
 }
 
 export function serviceStats() {
@@ -84,14 +89,18 @@ export function providerStats() {
   );
 }
 
-export function bookingsFor(day) {
+export function bookingsFor(day, limit = 24, offset = 0) {
   return all(
     `SELECT b.*, c.name AS customer, c.phone, s.name AS service, p.name AS provider, br.name AS branch
      FROM bookings b JOIN customers c ON c.id = b.customer_id JOIN services s ON s.id = b.service_id
      JOIN providers p ON p.id = b.provider_id JOIN branches br ON br.id = b.branch_id
-     WHERE b.day = ? ORDER BY b.time`,
-    day
+     WHERE b.day = ? ORDER BY b.time LIMIT ? OFFSET ?`,
+    day, limit, offset
   );
+}
+
+export function bookingsForCount(day) {
+  return one('SELECT count(*) AS n FROM bookings WHERE day = ?', day).n;
 }
 
 export function upcomingBookings(limit = 8) {
@@ -130,14 +139,18 @@ export function calendarDays(days = 7) {
   return out;
 }
 
-export function paymentsList(limit = 30) {
+export function paymentsList(limit = 30, offset = 0) {
   return all(
     `SELECT pay.*, b.reference, c.name AS customer, s.name AS service, p.name AS provider
      FROM payments pay JOIN bookings b ON b.id = pay.booking_id JOIN customers c ON c.id = b.customer_id
      JOIN services s ON s.id = b.service_id JOIN providers p ON p.id = b.provider_id
-     ORDER BY pay.created_at DESC LIMIT ?`,
-    limit
+     ORDER BY pay.created_at DESC LIMIT ? OFFSET ?`,
+    limit, offset
   );
+}
+
+export function paymentsCount() {
+  return one('SELECT count(*) AS n FROM payments').n;
 }
 
 export function paymentSummary() {
@@ -148,17 +161,21 @@ export function paymentSummary() {
     today
   ).v;
   const total = one("SELECT coalesce(sum(amount),0) AS v FROM payments WHERE status = 'paid'").v;
-  const refunds = one("SELECT coalesce(sum(amount),0) AS v FROM payments WHERE kind = 'استرداد'").v;
+  const refunds = one("SELECT coalesce(sum(amount),0) AS v FROM payments WHERE status = 'refunded'").v;
   return { deposits: deposits.v, depositCount: deposits.n, todayPaid, total, refunds };
 }
 
-export function waitlistList(limit = 20) {
+export function waitlistList(limit = 20, offset = 0) {
   return all(
     `SELECT w.*, c.name AS customer, c.phone, s.name AS service, p.name AS provider
      FROM waitlist w JOIN customers c ON c.id = w.customer_id JOIN services s ON s.id = w.service_id
-     JOIN providers p ON p.id = w.provider_id ORDER BY w.created_at DESC LIMIT ?`,
-    limit
+     JOIN providers p ON p.id = w.provider_id ORDER BY w.created_at DESC LIMIT ? OFFSET ?`,
+    limit, offset
   );
+}
+
+export function waitlistCount() {
+  return one('SELECT count(*) AS n FROM waitlist').n;
 }
 
 export function waitlistStats() {
@@ -171,13 +188,17 @@ export function waitlistStats() {
   );
 }
 
-export function remindersList(limit = 20) {
+export function remindersList(limit = 20, offset = 0) {
   return all(
     `SELECT r.*, b.reference, b.day, b.time, c.name AS customer, s.name AS service
      FROM reminders r JOIN bookings b ON b.id = r.booking_id JOIN customers c ON c.id = b.customer_id
-     JOIN services s ON s.id = b.service_id ORDER BY r.send_at DESC LIMIT ?`,
-    limit
+     JOIN services s ON s.id = b.service_id ORDER BY r.send_at DESC LIMIT ? OFFSET ?`,
+    limit, offset
   );
+}
+
+export function remindersCount() {
+  return one('SELECT count(*) AS n FROM reminders').n;
 }
 
 export function reminderStats() {
@@ -189,13 +210,17 @@ export function reminderStats() {
   );
 }
 
-export function reviewsList(limit = 20) {
+export function reviewsList(limit = 20, offset = 0) {
   return all(
     `SELECT r.*, c.name AS customer, p.name AS provider
      FROM reviews r JOIN customers c ON c.id = r.customer_id JOIN providers p ON p.id = r.provider_id
-     ORDER BY r.created_at DESC LIMIT ?`,
-    limit
+     ORDER BY r.created_at DESC LIMIT ? OFFSET ?`,
+    limit, offset
   );
+}
+
+export function reviewsCount() {
+  return one('SELECT count(*) AS n FROM reviews').n;
 }
 
 export function reviewStats() {

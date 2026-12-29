@@ -2,6 +2,13 @@
 // Rule: no key may match inside a word, and values (numbers, times, prices, phones)
 // never pass through here - format.js renders those with an explicit locale.
 export default {
+  'السابق': 'Previous',
+  'التالي': 'Next',
+  'من': 'of',
+  'صفحة': 'Page',
+  'تقييم': 'reviews',
+  'طلب': 'requests',
+  'تذكير': 'reminders',
   'خدمة جديدة': 'New service',
   'اسم الخدمة': 'Service name',
   'فئة الخدمة': 'Service category',
