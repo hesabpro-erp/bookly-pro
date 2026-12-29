@@ -48,6 +48,8 @@ export default {
   'حسابي': 'My account',
   'خروج': 'Sign out',
   'قص شعر': 'Haircut',
+  'تدليك استرخائي': 'Relaxation massage',
+  'جلسة تدليك استرخائي 60 دقيقة بزيوت عطرية.': 'A 60-minute relaxation massage with aromatic oils.',
   'استشارة': 'Consultation',
   'صيانة تكييف': 'AC maintenance',
   'مانيكير': 'Manicure',
