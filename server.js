@@ -365,6 +365,48 @@ const server = http.createServer(async (req, res) => {
         return;
       }
 
+      if (pathname === '/app/catalog/new' && req.method === 'GET') {
+        sendHtml(res, admin.serviceFormPage({ user, values: {}, error: err }));
+        return;
+      }
+
+      if (pathname === '/app/catalog/new' && req.method === 'POST') {
+        const body = await readBody(req);
+        const values = {
+          name: String(body.get('name') || '').trim(),
+          category: String(body.get('category') || '').trim(),
+          price: String(body.get('price') || '').trim(),
+          duration: String(body.get('duration') || '').trim(),
+          deposit: String(body.get('deposit') || '').trim(),
+          description: String(body.get('description') || '').trim(),
+          photo: String(body.get('photo') || '').trim(),
+        };
+        const fail = (sentence) => {
+          sendHtml(res, admin.serviceFormPage({ user, values, error: sentence }), 400);
+          return null;
+        };
+        if (!values.name) { fail('اكتب اسم الخدمة'); return; }
+        if (!values.category) { fail('اكتب فئة الخدمة'); return; }
+        const price = Number(values.price);
+        if (!Number.isFinite(price) || price <= 0) { fail('اكتب سعر صحيح أكبر من صفر'); return; }
+        const duration = Number(values.duration);
+        if (!Number.isInteger(duration) || duration < 5 || duration > 600) { fail('اكتب مدة بالدقائق بين 5 و600'); return; }
+        const deposit = Number(values.deposit);
+        if (!Number.isFinite(deposit) || deposit < 0 || deposit > price) { fail('العربون لازم يكون بين صفر والسعر'); return; }
+        run(
+          'INSERT INTO services (name, category, photo, price, duration, deposit, description, active) VALUES (?, ?, ?, ?, ?, ?, ?, 1)',
+          values.name,
+          values.category,
+          values.photo,
+          price,
+          duration,
+          deposit,
+          values.description
+        );
+        redirect(res, `/app/catalog?msg=${encodeURIComponent(`تمت إضافة الخدمة ${values.name}`)}`);
+        return;
+      }
+
       if (pathname === '/app/catalog/delete' && req.method === 'POST') {
         const body = await readBody(req);
         const id = Number(body.get('id') || 0);

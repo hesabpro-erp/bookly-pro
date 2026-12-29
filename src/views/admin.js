@@ -98,6 +98,11 @@ export function catalogPage({ user, services, stats, flash, error }) {
     ${kpi('متوسط السعر', money(Math.round(stats.avg_price)), 'على كل الخدمات')}
   </div>
 
+  <div class="card" style="margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px">
+    <div class="cell-muted">${esc('الخدمات اللي بتظهر في الكتالوج وبتتحجز منها.')}</div>
+    <a class="btn" href="/app/catalog/new">${esc('خدمة جديدة')}</a>
+  </div>
+
   <div class="grid-3">
     ${services
       .map(
@@ -121,6 +126,30 @@ export function catalogPage({ user, services, stats, flash, error }) {
   </div>`;
 
   return adminShell({ user, title: 'كتالوج الخدمات', active: '/app/catalog', content, flash, error });
+}
+
+export function serviceFormPage({ user, values = {}, error }) {
+  const v = (k) => esc(values[k] === undefined ? '' : values[k]);
+  const content = `
+  <div class="card" style="max-width:620px">
+    <div class="card-head"><h3>${esc('خدمة جديدة')}</h3></div>
+    <div class="card-body">
+      <form method="post" action="/app/catalog/new" class="m-stack">
+        <div class="field"><label for="sn">${esc('اسم الخدمة')}</label><input id="sn" name="name" value="${v('name')}" required /></div>
+        <div class="field"><label for="sc">${esc('فئة الخدمة')}</label><input id="sc" name="category" value="${v('category')}" required /></div>
+        <div class="field"><label for="sp">${esc('السعر (ج)')}</label><input id="sp" name="price" type="number" min="1" step="1" value="${v('price')}" required /></div>
+        <div class="field"><label for="sd">${esc('المدة (دقيقة)')}</label><input id="sd" name="duration" type="number" min="5" step="5" value="${v('duration') || 30}" required /></div>
+        <div class="field"><label for="sdep">${esc('العربون (ج)')}</label><input id="sdep" name="deposit" type="number" min="0" step="1" value="${v('deposit') || 0}" required /></div>
+        <div class="field"><label for="sdesc">${esc('الوصف')}</label><input id="sdesc" name="description" value="${v('description')}" /></div>
+        <div class="field"><label for="sphoto">${esc('رابط الصورة')}</label><input id="sphoto" name="photo" value="${v('photo')}" /></div>
+        <div style="display:flex;gap:10px;margin-top:6px">
+          <button class="btn" type="submit">${esc('إضافة الخدمة')}</button>
+          <a class="btn btn-outline" href="/app/catalog">${esc('رجوع')}</a>
+        </div>
+      </form>
+    </div>
+  </div>`;
+  return adminShell({ user, title: 'خدمة جديدة', active: '/app/catalog', content, error });
 }
 
 export function profilePage({ user, providers, stats, flash }) {
@@ -296,9 +325,12 @@ export function paymentsPage({ user, payments, summary, flash }) {
 }
 
 export function confirmPage({ user, kind, row, label, detail }) {
+  // one word for one action: the whole page says delete, or the whole page says cancel
+  const actionTitle = kind === 'service' ? 'تأكيد الحذف' : 'تأكيد الإلغاء';
+  const backTo = kind === 'service' ? '/app/catalog' : '/app/reschedule';
   const content = `
   <div class="card" style="max-width:560px;margin:0 auto">
-    <div class="card-head"><h3>${kind === 'service' ? 'تأكيد الحذف' : 'تأكيد الإلغاء'}</h3></div>
+    <div class="card-head"><h3>${actionTitle}</h3></div>
     <div class="card-body">
       <p style="font-size:15px;margin-bottom:6px">${kind === 'booking' ? 'إلغاء الحجز نهائيًا؟' : 'حذف الخدمة نهائيًا؟'}</p>
       <p style="font-size:15px;margin-bottom:6px"><b>${esc(label)}</b></p>
@@ -308,11 +340,11 @@ export function confirmPage({ user, kind, row, label, detail }) {
           <input type="hidden" name="id" value="${row.id}" />
           <button class="btn" type="submit" style="background:#be123c;border-color:#be123c">${kind === 'service' ? 'احذف الخدمة' : 'ألغِ الحجز'}</button>
         </form>
-        <a class="btn btn-outline" href="/app/reschedule">رجوع</a>
+        <a class="btn btn-outline" href="${backTo}">رجوع</a>
       </div>
     </div>
   </div>`;
-  return adminShell({ user, title: 'تأكيد الإلغاء', active: '/app/reschedule', content });
+  return adminShell({ user, title: actionTitle, active: backTo, content });
 }
 
 export function reschedulePage({ user, upcoming, stats, flash, error }) {

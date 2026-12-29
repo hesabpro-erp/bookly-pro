@@ -2,6 +2,23 @@
 // Rule: no key may match inside a word, and values (numbers, times, prices, phones)
 // never pass through here - format.js renders those with an explicit locale.
 export default {
+  'خدمة جديدة': 'New service',
+  'اسم الخدمة': 'Service name',
+  'فئة الخدمة': 'Service category',
+  'السعر (ج)': 'Price (EGP)',
+  'المدة (دقيقة)': 'Duration (minutes)',
+  'العربون (ج)': 'Deposit (EGP)',
+  'الوصف': 'Description',
+  'رابط الصورة': 'Photo URL',
+  'إضافة الخدمة': 'Add service',
+  'تأكيد الحذف': 'Confirm deletion',
+  'تمت إضافة الخدمة': 'Service added',
+  'اكتب اسم الخدمة': 'Enter the service name',
+  'اكتب فئة الخدمة': 'Enter the service category',
+  'اكتب سعر صحيح أكبر من صفر': 'Enter a price greater than zero',
+  'اكتب مدة بالدقائق بين 5 و600': 'Enter a duration between 5 and 600 minutes',
+  'العربون لازم يكون بين صفر والسعر': 'The deposit must be between zero and the price',
+  'الخدمات اللي بتظهر في الكتالوج وبتتحجز منها.': 'The services that appear in the catalogue and can be booked.',
   'الرئيسية': 'Home',
   'الخدمات': 'Services',
   'المواعيد': 'Appointments',
