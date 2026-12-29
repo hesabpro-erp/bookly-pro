@@ -28,6 +28,13 @@ const CHANNEL = { 'اتصال': 'Call', 'واتساب': 'WhatsApp', 'الموق�
 const ARW = '[\u0600-\u06FF][\u0600-\u06FF ]*';
 
 export const PATTERNS = [
+  // count lines and pager text: "عرض 30 من 773", "عرض 20 من 240 تقييم", and the same
+  // phrase at the end of a longer line
+  [/^عرض (\d+) من (\d+)$/, (m, shown, total) => `Showing ${shown} of ${total}`],
+  [/^عرض (\d+) من (\d+) (تقييم|طلب|تذكير|خدمة|حجز|مريض)$/, (m, shown, total, unit) =>
+    `Showing ${shown} of ${total} ${{ 'تقييم': 'reviews', 'طلب': 'requests', 'تذكير': 'reminders', 'خدمة': 'services', 'حجز': 'bookings', 'مريض': 'patients' }[unit]}`],
+  [/^(.+) · عرض (\d+) من (\d+)$/, (m, head, shown, total) => `${tr(head)} · Showing ${shown} of ${total}`],
+  [/^حجوزات (.+) — عرض (\d+) من (\d+)$/, (m, day, shown, total) => `Bookings for ${tr(day)} — Showing ${shown} of ${total}`],
   // the pager's position line
   [/^صفحة (\d+) من (\d+)$/, (m, page, pages) => `Page ${page} of ${pages}`],
   [/^مش ممكن نحذف (.+): عليها (\d+) حجز\. الخدمة اللي عليها حجوزات بتفضل في الكتالوج\.$/, (m, name, n) =>
