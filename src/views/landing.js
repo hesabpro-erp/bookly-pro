@@ -42,7 +42,7 @@ export function landingPage({ kpis, series, featured }) {
         <div class="mini-grid">
           <div class="mini-kpi"><div class="v">${num(kpis.todayBookings)}</div><div class="l">حجز اليوم</div></div>
           <div class="mini-kpi"><div class="v">${num(kpis.customers)}</div><div class="l">عميل</div></div>
-          <div class="mini-kpi"><div class="v">${kpis.rating}</div><div class="l">التقييم</div></div>
+          <div class="mini-kpi"><div class="v">${kpis.rating}</div><div class="l">متوسط التقييم</div></div>
         </div>
         ${bars(series.slice(-12))}
         ${axis(series.slice(-12))}

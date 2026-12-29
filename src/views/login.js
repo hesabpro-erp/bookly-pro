@@ -16,7 +16,7 @@ export function loginPage({ error = '', kpis, next = '' }) {
     <div class="stats">
       <div><b>${esc(num(kpis.todayBookings))}</b><span>حجز اليوم</span></div>
       <div><b>${esc(num(kpis.customers))}</b><span>عميل</span></div>
-      <div><b>${kpis.rating}</b><span>التقييم</span></div>
+      <div><b>${kpis.rating}</b><span>متوسط التقييم</span></div>
     </div>
     <p style="font-size:13px;opacity:.85">${esc(num(kpis.completedToday))} حجز مكتمل النهاردة · ${esc(num(kpis.pending))} طلب في الانتظار</p>
   </section>

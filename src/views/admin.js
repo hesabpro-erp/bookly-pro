@@ -38,7 +38,7 @@ export function dashboardPage({ user, kpis, series, featured, upcoming = [], fla
   <div class="kpi-grid">
     ${kpi('حجز اليوم', num(kpis.todayBookings))}
     ${kpi('عميل', num(kpis.customers))}
-    ${kpi('التقييم', kpis.rating)}
+    ${kpi('متوسط التقييم', kpis.rating)}
   </div>
 
   <div class="card">
