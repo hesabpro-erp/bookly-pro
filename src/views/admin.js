@@ -1,5 +1,5 @@
 import { adminShell, esc } from './layout.js';
-import { money, num, arDateTime, arDayMonth, arWeekday, todayIso } from '../format.js';
+import { money, num, arDateTime, arDayMonth, arWeekday, arClock, todayIso } from '../format.js';
 
 const GREEN = ['مكتمل', 'مدفوع', 'منشور', 'مرسل', 'تحول لحجز', 'مؤكد'];
 const AMBER = ['في الانتظار', 'معلق', 'مجدول', 'منتظر', 'عربون'];
@@ -33,7 +33,7 @@ function chart(series, { height = 300, captions = false } = {}) {
   </div>`;
 }
 
-export function dashboardPage({ user, kpis, series, featured, flash }) {
+export function dashboardPage({ user, kpis, series, featured, upcoming = [], flash }) {
   const content = `
   <div class="kpi-grid">
     ${kpi('حجز اليوم', num(kpis.todayBookings))}
@@ -44,6 +44,29 @@ export function dashboardPage({ user, kpis, series, featured, flash }) {
   <div class="card">
     <div class="card-head"><h3>الأداء خلال 14 يوم</h3></div>
     ${chart(series)}
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h3>الحجوزات القادمة</h3><a class="muted" href="/app/booking">كل الحجوزات</a></div>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>العميل</th><th>الخدمة</th><th>مقدم الخدمة</th><th>التاريخ</th><th>الوقت</th><th>المبلغ</th></tr></thead>
+        <tbody>
+          ${upcoming
+            .map(
+              (b) => `<tr>
+            <td>${esc(b.customer)}</td>
+            <td>${esc(b.service)}</td>
+            <td>${esc(b.provider)}</td>
+            <td>${esc(arDayMonth(b.day))}</td>
+            <td>${esc(arClock(b.time))}</td>
+            <td>${esc(money(b.amount))}</td>
+          </tr>`
+            )
+            .join('\n          ')}
+        </tbody>
+      </table>
+    </div>
   </div>
 
   <div class="card">
@@ -267,6 +290,26 @@ export function paymentsPage({ user, payments, summary, flash }) {
   return adminShell({ user, title: 'المدفوعات والعربون', active: '/app/payments', content, flash });
 }
 
+export function confirmPage({ user, kind, row, label, detail }) {
+  const content = `
+  <div class="card" style="max-width:560px;margin:0 auto">
+    <div class="card-head"><h3>تأكيد الإلغاء</h3></div>
+    <div class="card-body">
+      <p style="font-size:15px;margin-bottom:6px">${kind === 'booking' ? 'إلغاء الحجز نهائيًا؟' : 'حذف نهائيًا؟'}</p>
+      <p style="font-size:15px;margin-bottom:6px"><b>${esc(label)}</b></p>
+      <p class="cell-muted" style="margin-bottom:18px">${esc(detail)}</p>
+      <div style="display:flex;gap:10px">
+        <form method="post" action="/app/reschedule/cancel">
+          <input type="hidden" name="id" value="${row.id}" />
+          <button class="btn" type="submit" style="background:#be123c;border-color:#be123c">ألغِ الحجز</button>
+        </form>
+        <a class="btn btn-outline" href="/app/reschedule">رجوع</a>
+      </div>
+    </div>
+  </div>`;
+  return adminShell({ user, title: 'تأكيد الإلغاء', active: '/app/reschedule', content });
+}
+
 export function reschedulePage({ user, upcoming, stats, flash, error }) {
   const content = `
   <div class="kpi-grid">
@@ -297,10 +340,7 @@ export function reschedulePage({ user, upcoming, stats, flash, error }) {
                 </form>
               </td>
               <td>
-                <form method="post" action="/app/reschedule/cancel">
-                  <input type="hidden" name="id" value="${b.id}" />
-                  <button class="btn btn-sm btn-outline" type="submit">إلغاء</button>
-                </form>
+                <a class="btn btn-sm btn-outline" href="/app/confirm?kind=booking&id=${b.id}">إلغاء</a>
               </td>
             </tr>`
             )

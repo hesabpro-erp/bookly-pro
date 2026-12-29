@@ -170,3 +170,8 @@ PATTERNS.unshift(
 PATTERNS.unshift(
   [/^(.+?) · ([\u0600-\u06FF ]+) ·$/, (m, a, b) => `${tr(a)} · ${tr(b)} ·`],
 );
+// Server flash messages built from data: translate the frame, keep the values.
+PATTERNS.unshift(
+  [/^تم حجز (.+) لـ (.+) بإجمالي ([\d,]+) ج$/, (m, svc, name, amount) => `Booked ${tr(svc)} for ${name} for ${amount} EGP`],
+  [/^تم حجز (.+) — العربون ([\d,]+) ج$/, (m, svc, amount) => `Booked ${tr(svc)} — deposit ${amount} EGP`],
+);

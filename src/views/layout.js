@@ -152,13 +152,29 @@ export function adminShell({ user, title, active, content, flash = '', error = '
       </form>
     </div>
   </aside>
+  <div class="backdrop" hidden></div>
   <div class="main">
     <header class="topbar">
+      <button class="nav-toggle" type="button" aria-label="القائمة" aria-expanded="false">${icon('home', 18)}</button>
       <h1>${esc(title)}</h1>
       <button class="icon-btn" type="button" title="التنبيهات">${icon('bell', 18)}<span class="dot">3</span></button>
       ${langSwitch(active)}
-      <span class="user-chip"><span class="avatar">${icon('user', 15)}</span>${esc(user.job_title)}</span>
+      <span class="user-chip"><span class="avatar">${icon('user', 15)}</span>${esc(user.name)}</span>
     </header>
+    <script>
+      (function () {
+        var t = document.querySelector('.nav-toggle');
+        var b = document.querySelector('.backdrop');
+        if (!t) return;
+        function close() { document.body.classList.remove('nav-open'); t.setAttribute('aria-expanded', 'false'); b.hidden = true; }
+        t.addEventListener('click', function () {
+          var open = document.body.classList.toggle('nav-open');
+          t.setAttribute('aria-expanded', open ? 'true' : 'false');
+          b.hidden = !open;
+        });
+        b.addEventListener('click', close);
+      })();
+    </script>
     <div class="content">
       ${flash ? `<div class="alert alert-ok">${esc(flash)}</div>` : ''}
       ${error ? `<div class="alert alert-error">${esc(error)}</div>` : ''}

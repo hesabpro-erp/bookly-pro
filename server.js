@@ -115,6 +115,13 @@ function createBooking({ customerId, serviceId, providerId, day, time, status = 
   const svc = one('SELECT * FROM services WHERE id = ?', serviceId);
   const prov = one('SELECT * FROM providers WHERE id = ?', providerId);
   if (!svc || !prov) return { ok: false, error: 'اختر الخدمة ومقدم الخدمة' };
+  // A slot is taken while a live booking holds it; cancelling frees it again.
+  const clash = one(
+    `SELECT id FROM bookings WHERE provider_id = ? AND day = ? AND time = ?
+       AND status NOT IN ('ملغي') LIMIT 1`,
+    providerId, day, time
+  );
+  if (clash) return { ok: false, error: 'الوقت ده محجوز لمقدم الخدمة، اختار وقت تاني' };
   const now = new Date().toISOString();
   const res = run(
     `INSERT INTO bookings (reference, customer_id, service_id, provider_id, branch_id, day, time, status, amount, deposit, deposit_paid, source, note, created_at)
@@ -220,6 +227,7 @@ const server = http.createServer(async (req, res) => {
             kpis: q.todayKpis(),
             series: q.dailySeries(14),
             featured: q.featuredServices(),
+            upcoming: q.upcomingBookings(6),
             flash: msg,
           })
         );
@@ -331,6 +339,26 @@ const server = http.createServer(async (req, res) => {
             error: err,
           })
         );
+        return;
+      }
+
+      if (pathname === '/app/confirm' && req.method === 'GET') {
+        const id = Number(url.searchParams.get('id'));
+        const b = one(
+          `SELECT b.*, c.name AS customer, s.name AS service, p.name AS provider
+             FROM bookings b JOIN customers c ON c.id = b.customer_id
+             JOIN services s ON s.id = b.service_id JOIN providers p ON p.id = b.provider_id
+            WHERE b.id = ?`,
+          id
+        );
+        if (!b) return redirect(res, '/app/reschedule');
+        sendHtml(res, admin.confirmPage({
+          user,
+          kind: 'booking',
+          row: b,
+          label: `${b.customer} · ${b.service}`,
+          detail: `${b.day} ${b.time} · ${b.provider}`,
+        }));
         return;
       }
 

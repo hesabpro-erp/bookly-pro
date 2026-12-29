@@ -74,7 +74,7 @@ export function providerAppPage({ user, portal, act = '', flash = '', error = ''
 
   return shell({
     title: 'تطبيق مقدم الخدمة',
-    subtitle: 'مقدم الخدمة · عربي | EN',
+    subtitle: `${user.name} · ${user.job_title}`,
     body,
     tabs: TABS('home', '/m/provider'),
     user,
@@ -140,7 +140,7 @@ export function customerAppPage({ user, portal, act = '', flash = '', error = ''
 
   return shell({
     title: 'تطبيق العميل',
-    subtitle: 'العميل · عربي | EN',
+    subtitle: `${user.name} · ${user.job_title}`,
     body,
     tabs: TABS('home', '/m/customer'),
     user,
