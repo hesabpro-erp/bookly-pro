@@ -1,4 +1,4 @@
-import { doc, esc, globeIcon } from './layout.js';
+import { doc, esc, globeIcon , brandLockup, langSwitch } from './layout.js';
 import { num } from '../format.js';
 
 const DEMO = [
@@ -10,7 +10,7 @@ const DEMO = [
 export function loginPage({ error = '', kpis, next = '' }) {
   const body = `<div class="auth-wrap">
   <section class="auth-side has-photo">
-    <div class="brand" style="color:#fff;margin:0;font-size:24px">Bookly Pro</div>
+    <div class="auth-brand">${brandLockup({ size: 30 })}</div>
     <h2>احجز موعدك من غير<br />مكالمات</h2>
     <p>نظام سهل وسريع على الكمبيوتر والموبايل، بالعربي والإنجليزي.</p>
     <div class="stats">
@@ -22,6 +22,7 @@ export function loginPage({ error = '', kpis, next = '' }) {
   </section>
   <section class="auth-main">
     <div class="auth-card">
+      <div class="auth-lang">${langSwitch('/login')}</div>
       <h1>تسجيل الدخول</h1>
       <p class="sub">ادخل بحسابك للوصول للوحة التحكم أو تطبيق الموبايل.</p>
       ${error ? `<div class="alert alert-error">${esc(error)}</div>` : ''}

@@ -2423,3 +2423,18 @@ body {
     grid-template-columns: repeat(4, 1fr);
   }
 }
+
+.brand-lockup { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: inherit; }
+.brand-lockup .wordmark { font-weight: 800; font-size: 18px; letter-spacing: -0.2px; color: #3b2b30; }
+.brand-mark { display: block; flex: none; }
+.side-brand .brand-lockup .wordmark { color: #fff; font-size: 17px; }
+.side-brand { padding: 18px 16px 10px; }
+.auth-brand { display: inline-block; padding: 8px 12px; border-radius: 14px; background: rgba(255,255,255,.94); margin-bottom: 10px; }
+.auth-brand .brand-lockup .wordmark { color: #3b2b30; }
+.lang-switch { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px;
+  border: 1px solid rgba(0,0,0,.12); background: #fff; color: #3b2b30; font-size: 13px; font-weight: 600; text-decoration: none; }
+.lang-switch:hover { border-color: #be123c; color: #be123c; }
+.auth-lang { display: flex; justify-content: flex-end; margin-bottom: 6px; }
+.m-head-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.m-head .brand-lockup .wordmark { font-size: 15px; }
+.m-head .lang-switch { padding: 5px 9px; font-size: 12px; }

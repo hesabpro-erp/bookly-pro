@@ -1,4 +1,4 @@
-import { doc, esc, icon } from './layout.js';
+import { doc, esc, icon , brandLockup, langSwitch } from './layout.js';
 import { money, num, arDateTime, arWeekday, arClock, arDayMonth } from '../format.js';
 
 function shell({ title, subtitle, body, tabs, user }) {
@@ -9,7 +9,10 @@ function shell({ title, subtitle, body, tabs, user }) {
   <div class="device">
     <div class="device-screen">
       <header class="m-head">
-        <div class="t">Bookly Pro</div>
+        <div class="m-head-row">
+          <div class="t">${brandLockup({ size: 22 })}</div>
+          ${langSwitch('/m/' + (user && user.role === 'customer' ? 'customer' : 'provider'))}
+        </div>
         <div class="s">${esc(subtitle)}</div>
       </header>
       <div class="m-body">

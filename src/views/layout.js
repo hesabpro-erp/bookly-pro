@@ -57,6 +57,22 @@ export function globeIcon() {
   return `<svg class="globe" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18M12 3c-2.5 2.6-2.5 15.4 0 18"/></svg>`;
 }
 
+export function brandLockup({ size = 26, href = '/', wordmark = true } = {}) {
+  const mark = `<svg class="brand-mark" width="${size}" height="${size}" viewBox="0 0 32 32" aria-hidden="true">
+    <rect x="1" y="1" width="30" height="30" rx="9" fill="#be123c"/>
+    <rect x="8" y="9.5" width="16" height="13.5" rx="3" fill="none" stroke="#fff" stroke-width="1.8"/>
+    <path d="M8 13.5h16" stroke="#fff" stroke-width="1.8"/>
+    <path d="M12 7.5v4M20 7.5v4" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M12.4 17.6l2.2 2.2 4.4-4.4" stroke="#fff" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`;
+  return `<a class="brand-lockup" href="${href}">${mark}${wordmark ? '<span class="wordmark">Bookly Pro</span>' : ''}</a>`;
+}
+
+export function langSwitch(path = '/') {
+  const en = isEn();
+  return `<a class="lang-switch" href="/lang/${en ? 'ar' : 'en'}?next=${encodeURIComponent(path)}" aria-label="${en ? 'Switch to Arabic' : 'Switch to English'}">${globeIcon()}<span>${en ? 'عربي' : 'English'}</span></a>`;
+}
+
 export function publicNav({ active = '' } = {}) {
   const links = [
     ['/', 'الرئيسية'],
@@ -66,14 +82,14 @@ export function publicNav({ active = '' } = {}) {
   ];
   return `<header class="nav">
   <div class="nav-inner">
-    <a class="brand" href="/">Bookly Pro</a>
+    ${brandLockup({ size: 30 })}
     <nav class="nav-links">
       ${links
         .map(([href, label]) => `<a href="${href}"${active === label ? ' style="color:#be123c;font-weight:700"' : ''}>${label}</a>`)
         .join('\n      ')}
     </nav>
     <div class="nav-actions">
-      <span class="lang-pill">${globeIcon()}<span>EN | عربي</span></span>
+      ${langSwitch("/")}
       <a class="btn" href="/login">اطلب عرضاً</a>
     </div>
   </div>
@@ -85,7 +101,7 @@ export function publicFooter() {
   return `<footer class="footer">
   <div class="footer-inner">
     <div>
-      <div class="brand" style="margin:0 0 8px;font-size:20px">Bookly Pro</div>
+      <div style="margin:0 0 8px">${brandLockup({ size: 26 })}</div>
       <p style="color:#6d5b62;font-size:13.5px;max-width:290px">منصة حجز مواعيد للخدمات والصالونات والصيانة: كتالوج خدمات، تقويم، عربون أونلاين، وتذكيرات للمواعيد.</p>
     </div>
     <div>
@@ -122,7 +138,7 @@ const NAV = [
 export function adminShell({ user, title, active, content, flash = '', error = '' }) {
   const shell = `<div class="shell">
   <aside class="sidebar">
-    <div class="side-brand">Bookly Pro</div>
+    <div class="side-brand">${brandLockup({ size: 26, href: "/app" })}</div>
     <nav class="side-nav">
       ${NAV.map(
         ([href, label]) => `<a href="${href}"${href === active ? ' class="active"' : ''}>${label}</a>`
@@ -140,7 +156,7 @@ export function adminShell({ user, title, active, content, flash = '', error = '
     <header class="topbar">
       <h1>${esc(title)}</h1>
       <button class="icon-btn" type="button" title="التنبيهات">${icon('bell', 18)}<span class="dot">3</span></button>
-      <span class="lang-pill">${globeIcon()}<span>عربي | EN</span></span>
+      ${langSwitch(active)}
       <span class="user-chip"><span class="avatar">${icon('user', 15)}</span>${esc(user.job_title)}</span>
     </header>
     <div class="content">
