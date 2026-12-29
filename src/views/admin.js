@@ -114,7 +114,7 @@ export function catalogPage({ user, services, stats, flash, error }) {
         <div class="stat-line"><span>عدد الحجوزات</span><b>${esc(num(s.bookings))}</b></div>
         <div class="stat-line"><span>الإيراد</span><b>${esc(money(s.revenue))}</b></div>
         <div class="cell-muted" style="padding-top:10px">${esc(s.description)}</div>
-        <div style="padding-top:10px;text-align:end"><a class="btn btn-sm btn-outline" href="/app/confirm?kind=service&id=${s.id}">حذف</a></div>
+        <div class="card-actions"><a class="btn btn-sm btn-outline" href="/app/confirm?kind=service&id=${s.id}">حذف</a></div>
       </div>`
       )
       .join('\n    ')}
