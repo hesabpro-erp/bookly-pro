@@ -51,6 +51,20 @@ function failurePage(res, { status = 500, heading = 'حدث خطأ', sentence = 
   );
 }
 
+// Arabic counts a thing by its number: one, two, a few, many. A refusal names everything
+// that is holding the record, so the numbers have to read as Arabic.
+function arCount(n, one, two, few, many) {
+  if (n === 1) return one;
+  if (n === 2) return two;
+  if (n >= 3 && n <= 10) return `${n} ${few}`;
+  return `${n} ${many}`;
+}
+
+function joinAr(parts) {
+  if (parts.length <= 1) return parts[0] || '';
+  return `${parts.slice(0, -1).join('، ')} و${parts[parts.length - 1]}`;
+}
+
 function parseCookies(header = '') {
   const out = {};
   for (const part of header.split(';')) {
@@ -415,9 +429,15 @@ const server = http.createServer(async (req, res) => {
           redirect(res, `/app/catalog?err=${encodeURIComponent('الخدمة غير موجودة')}`);
           return;
         }
+        // Every kind of dependent row is counted before the refusal is written, so the
+        // operator hears all of it once instead of meeting the second blocker after the first.
         const booked = one('SELECT count(*) AS n FROM bookings WHERE service_id = ?', id).n;
-        if (booked > 0) {
-          redirect(res, `/app/catalog?err=${encodeURIComponent(`مش ممكن نحذف ${svc.name}: عليها ${booked} حجز. الخدمة اللي عليها حجوزات بتفضل في الكتالوج.`)}`);
+        const queued = one('SELECT count(*) AS n FROM waitlist WHERE service_id = ?', id).n;
+        const held = [];
+        if (booked > 0) held.push(arCount(booked, 'حجز واحد', 'حجزين', 'حجوزات', 'حجز'));
+        if (queued > 0) held.push(arCount(queued, 'طلب انتظار واحد', 'طلبين انتظار', 'طلبات انتظار', 'طلب انتظار'));
+        if (held.length) {
+          redirect(res, `/app/catalog?err=${encodeURIComponent(`مش ممكن نحذف ${svc.name}: عليها ${joinAr(held)}. الخدمة اللي عليها ارتباطات بتفضل في الكتالوج.`)}`);
           return;
         }
         run('DELETE FROM services WHERE id = ?', id);

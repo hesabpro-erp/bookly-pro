@@ -48,6 +48,9 @@ const SERVICES = [
   ['تنظيف بشرة', 'تجميل', 450, 75, 120, 'تنظيف عميق للبشرة مع ماسك مرطب.'],
   ['صبغة شعر', 'حلاقة', 600, 120, 150, 'صبغة كاملة بألوان عالمية مع علاج للشعر.'],
   ['تركيب سيراميك', 'صيانة', 900, 150, 250, 'تركيب سيراميك أرضيات بالمتر مع المواد.'],
+  // A service with a waitlist request and no bookings: the case the catalogue delete
+  // guard has to answer for on its own, so it exists in the seeded data.
+  ['تدليك استرخائي', 'تجميل', 300, 60, 50, 'جلسة تدليك استرخائي 60 دقيقة بزيوت عطرية.'],
 ];
 
 const REVIEW_BODIES = [
@@ -335,6 +338,7 @@ export function seed() {
     [311, 4, 4, 3, 'afternoon', 'converted'],
     [420, 8, 3, 2, 'morning', 'waiting'],
     [512, 5, 6, 0, 'evening', 'waiting'],
+    [88, 9, 2, 1, 'afternoon', 'waiting'],
   ];
   WAIT.forEach((w, i) => {
     insWait.run(w[0], w[1], w[2], isoDay(w[3]), w[4], w[5], new Date(Date.now() - i * 3600_000).toISOString());

@@ -30,6 +30,10 @@ const ARW = '[\u0600-\u06FF][\u0600-\u06FF ]*';
 export const PATTERNS = [
   [/^مش ممكن نحذف (.+): عليها (\d+) حجز\. الخدمة اللي عليها حجوزات بتفضل في الكتالوج\.$/, (m, name, n) =>
     `Cannot delete ${tr(name)}: it has ${n} bookings. A service with bookings stays in the catalogue.`],
+  // The refusal lists everything holding the service, joined with و; each count is
+  // translated on its own so the sentence keeps its meaning in English.
+  [/^مش ممكن نحذف (.+): عليها (.+)\. الخدمة اللي عليها ارتباطات بتفضل في الكتالوج\.$/, (m, name, held) =>
+    `Cannot delete ${tr(name)}: it has ${held.split(/ و(?=\d|حجز|طلبات|طلب)/).map(heldPhrase).join(' and ')}. A service with linked records stays in the catalogue.`],
   [/^تم حذف (.+)$/, (m, name) => `Deleted ${tr(name)}.`],
   // A seeded person's name is two Arabic words: translate each part when both are known.
   [/^([\u0600-\u06FF][\u0600-\u06FF ]*?) ([\u0600-\u06FF][\u0600-\u06FF ]*)$/, (m, a, b) => (DICT[a] && DICT[b] ? `${DICT[a]} ${DICT[b]}` : m)],
@@ -54,6 +58,25 @@ function matchPattern(text) {
     if (m) return text.replace(re, typeof rep === 'function' ? rep(...m) : rep);
   }
   return null;
+}
+
+const HELD_EN = [
+  [/^(\d+) حجوزات$/, (n) => `${n} bookings`],
+  // Arabic uses the singular noun after 11 and above, English does not
+  [/^(\d+) حجز$/, (n) => `${n} bookings`],
+  [/^حجز واحد$/, () => '1 booking'],
+  [/^حجزين$/, () => '2 bookings'],
+  [/^(\d+) طلبات انتظار$/, (n) => `${n} waitlist requests`],
+  [/^(\d+) طلب انتظار$/, (n) => `${n} waitlist requests`],
+  [/^طلب انتظار واحد$/, () => '1 waitlist request'],
+  [/^طلبين انتظار$/, () => '2 waitlist requests'],
+];
+function heldPhrase(text) {
+  for (const [re, rep] of HELD_EN) {
+    const m = text.trim().match(re);
+    if (m) return rep(...m.slice(1));
+  }
+  return text;
 }
 
 const AR_RE = /[\u0600-\u06FF]/;
