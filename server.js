@@ -34,6 +34,23 @@ const MIME = {
   '.json': 'application/json; charset=utf-8',
 };
 
+
+// Failures render a page, never a database string. The exception is logged here and
+// the operator gets a sentence in the language of the page.
+function failurePage(res, { status = 500, heading = 'حدث خطأ', sentence = 'حصل خطأ غير متوقع، ومفيش حاجة اتغيرت. جرّب تاني أو ارجع للصفحة الرئيسية.' } = {}) {
+  sendHtml(
+    res,
+    doc({
+      title: `${heading} · Bookly Pro`,
+      body: `<div style="min-height:100vh;display:grid;place-items:center;text-align:center;padding:30px">
+        <div><h1 style="font-size:30px;margin-bottom:10px">${heading}</h1>
+        <p style="color:#6d5b62;margin:0 0 18px;max-width:420px">${sentence}</p>
+        <a class="btn" href="/">الرئيسية</a></div></div>`,
+    }),
+    status
+  );
+}
+
 function parseCookies(header = '') {
   const out = {};
   for (const part of header.split(';')) {
@@ -149,7 +166,13 @@ function createBooking({ customerId, serviceId, providerId, day, time, status = 
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
-  const pathname = decodeURIComponent(url.pathname);
+  // A mangled link must land on the 404 page, not throw before the handler can answer.
+  let pathname;
+  try {
+    pathname = decodeURIComponent(url.pathname);
+  } catch {
+    pathname = url.pathname;
+  }
   const msg = url.searchParams.get('msg') || '';
   const err = url.searchParams.get('err') || '';
   resolveLang(req, url);
@@ -479,7 +502,7 @@ const server = http.createServer(async (req, res) => {
         return;
       }
 
-      sendHtml(res, doc({ title: 'غير موجود', body: '<p style="padding:40px">الصفحة غير موجودة</p>' }), 404);
+      failurePage(res, { status: 404, heading: 'الصفحة غير موجودة', sentence: 'الرابط اللي فتحته مش موجود في النظام.' });
       return;
     }
 
@@ -614,26 +637,35 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    sendHtml(
-      res,
-      doc({
-        title: 'غير موجود · Bookly Pro',
-        body: `<div style="min-height:100vh;display:grid;place-items:center;text-align:center;padding:30px">
-          <div><h1 style="font-size:34px">404</h1><p style="color:#6d5b62;margin:8px 0 18px">الصفحة غير موجودة</p>
-          <a class="btn" href="/">الرئيسية</a></div></div>`,
-      }),
-      404
-    );
+    failurePage(res, { status: 404, heading: 'الصفحة غير موجودة', sentence: 'الرابط اللي فتحته مش موجود في النظام.' });
   } catch (error) {
-    console.error(error);
-    sendHtml(
-      res,
-      doc({
-        title: 'خطأ',
-        body: `<div style="padding:40px"><h1>حدث خطأ</h1><p style="color:#6d5b62">${String(error.message)}</p><a class="btn" href="/">الرئيسية</a></div>`,
-      }),
-      500
-    );
+    console.error('[bookly-pro]', error);
+    const msg = String(error && error.message ? error.message : error);
+    if (/FOREIGN KEY constraint/i.test(msg)) {
+      failurePage(res, {
+        status: 409,
+        heading: 'السجل مرتبط بسجلات تانية',
+        sentence: 'مش ممكن نحذف السجل ده لأنه لسه مرتبط بسجلات تانية في النظام. احذف أو أرشف السجلات المرتبطة الأول.',
+      });
+      return;
+    }
+    if (/UNIQUE constraint/i.test(msg)) {
+      failurePage(res, {
+        status: 409,
+        heading: 'السجل موجود بالفعل',
+        sentence: 'فيه سجل تاني بنفس القيمة دي في النظام، فمفيش حاجة اتغيرت. غيّر القيمة وجرّب تاني.',
+      });
+      return;
+    }
+    if (/CHECK constraint/i.test(msg)) {
+      failurePage(res, {
+        status: 409,
+        heading: 'قيمة غير مسموح بها',
+        sentence: 'القيمة اللي اتبعتت مش من القيم المسموح بها في النظام، ومفيش حاجة اتغيرت.',
+      });
+      return;
+    }
+    failurePage(res, { status: 500 });
   }
 });
 
