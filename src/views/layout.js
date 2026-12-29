@@ -58,7 +58,6 @@ export function publicNav({ active = '' } = {}) {
     ['/#services', 'الخدمات'],
     ['/#appointments', 'المواعيد'],
     ['/#branches', 'الفروع'],
-    ['/#pricing', 'الأسعار'],
   ];
   return `<header class="nav">
   <div class="nav-inner">
@@ -70,7 +69,7 @@ export function publicNav({ active = '' } = {}) {
     </nav>
     <div class="nav-actions">
       <span class="lang-pill">${globeIcon()}<span>EN | عربي</span></span>
-      <a class="btn" href="/login">ابدأ مجانًا</a>
+      <a class="btn" href="/login">اطلب عرضاً</a>
     </div>
   </div>
 </header>`;
@@ -86,7 +85,7 @@ export function publicFooter() {
     </div>
     <div>
       <h4>المنصة</h4>
-      <ul><li><a href="/#services">الخدمات</a></li><li><a href="/#pricing">الأسعار</a></li><li><a href="/login">تسجيل الدخول</a></li></ul>
+      <ul><li><a href="/#services">الخدمات</a></li><li><a href="/login">تسجيل الدخول</a></li></ul>
     </div>
     <div>
       <h4>الفروع</h4>

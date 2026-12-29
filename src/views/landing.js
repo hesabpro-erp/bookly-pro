@@ -128,40 +128,13 @@ export function landingPage({ kpis, series, featured }) {
     </div>
   </section>
 
-  <section class="section" id="pricing" style="padding-top:0">
-    <div class="section-head">
-      <h2>أسعار واضحة لمقدم الخدمة والفرع</h2>
-      <p>ابدأ مجانًا 14 يوم، وبعدها اختار الباقة اللي على قد شغلك.</p>
-    </div>
-    <div class="plans">
-      <div class="plan">
-        <h3>مقدم خدمة</h3>
-        <div class="price">249 ج<small> / شهريًا</small></div>
-        <ul><li>صفحة خدمات ومواعيد</li><li>حجز أونلاين وعربون</li><li>تذكيرات واتساب</li><li>تقييمات العملاء</li></ul>
-        <a class="btn btn-outline" href="/login">ابدأ الآن</a>
-      </div>
-      <div class="plan highlight">
-        <h3>فرع</h3>
-        <div class="price">549 ج<small> / شهريًا</small></div>
-        <ul><li>حتى 10 مقدمي خدمة</li><li>تقويم مشترك ومنع التعارض</li><li>عربون وإلغاء وإعادة جدولة</li><li>قائمة انتظار وتقارير</li></ul>
-        <a class="btn" href="/login">ابدأ الآن</a>
-      </div>
-      <div class="plan">
-        <h3>سلسلة فروع</h3>
-        <div class="price">899 ج<small> / شهريًا</small></div>
-        <ul><li>فروع غير محدودة</li><li>تقارير موحدة لكل الفروع</li><li>ربط الدفع والمحفظة</li><li>دعم أولوية</li></ul>
-        <a class="btn btn-outline" href="/login">تواصل معنا</a>
-      </div>
-    </div>
-  </section>
-
   <section class="section" style="padding-top:0">
     <div class="cta-band">
       <div>
         <h2>جاهز تستقبل حجوزات أونلاين؟</h2>
-        <p>ثلاث حسابات تجريبية جاهزة: مديرة المنصة، مقدم خدمة، وعميل.</p>
+        <p>المنظومة بتتركب على بيانات مركزك، وفريقنا يجهّزها معاك ويخرّج فريقك عليها.</p>
       </div>
-      <a class="btn" href="/login">دخول التجربة</a>
+      <a class="btn" href="/login">اطلب عرضاً</a>
     </div>
   </section>
 </main>
