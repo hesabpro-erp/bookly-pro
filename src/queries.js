@@ -267,13 +267,13 @@ export function providerPortal(providerId) {
     providerId
   ).n;
   const oldestPending = one(
-    `SELECT b.*, c.name AS customer, s.name AS service FROM bookings b
+    `SELECT b.*, c.name AS customer, c.name_en AS customer_en, s.name AS service FROM bookings b
      JOIN customers c ON c.id = b.customer_id JOIN services s ON s.id = b.service_id
      WHERE b.provider_id = ? AND b.status = 'في الانتظار' ORDER BY b.day, b.time LIMIT 1`,
     providerId
   );
   const nextUp = all(
-    `SELECT b.*, c.name AS customer, s.name AS service FROM bookings b
+    `SELECT b.*, c.name AS customer, c.name_en AS customer_en, s.name AS service FROM bookings b
      JOIN customers c ON c.id = b.customer_id JOIN services s ON s.id = b.service_id
      WHERE b.provider_id = ? AND b.day >= ? AND b.status IN ('مؤكد','في الانتظار')
      ORDER BY b.day, b.time LIMIT 3`,

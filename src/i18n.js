@@ -28,6 +28,8 @@ const CHANNEL = { 'اتصال': 'Call', 'واتساب': 'WhatsApp', 'الموق�
 const ARW = '[\u0600-\u06FF][\u0600-\u06FF ]*';
 
 export const PATTERNS = [
+  // A seeded person's name is two Arabic words: translate each part when both are known.
+  [/^([\u0600-\u06FF][\u0600-\u06FF ]*?) ([\u0600-\u06FF][\u0600-\u06FF ]*)$/, (m, a, b) => (DICT[a] && DICT[b] ? `${DICT[a]} ${DICT[b]}` : m)],
   // Whole-string patterns only: anchored at both ends, so a key can never match
   // inside a word. Values (numbers, times, prices, phones) are carried through
   // untouched and formatted by format.js with an explicit locale.

@@ -70,7 +70,7 @@ export function brandLockup({ size = 26, href = '/', wordmark = true } = {}) {
 
 export function langSwitch(path = '/') {
   const en = isEn();
-  return `<a class="lang-switch" href="/lang/${en ? 'ar' : 'en'}?next=${encodeURIComponent(path)}" aria-label="${en ? 'Switch to Arabic' : 'Switch to English'}">${globeIcon()}<span>${en ? 'عربي' : 'English'}</span></a>`;
+  return `<a class="lang-switch" href="/lang/${en ? 'ar' : 'en'}?next=${encodeURIComponent(path)}" aria-label="${en ? 'Switch to Arabic' : 'Switch to English'}">${globeIcon()}<span>${en ? 'عربي' : 'EN'}</span></a>`;
 }
 
 export function publicNav({ active = '' } = {}) {
@@ -117,7 +117,7 @@ export function publicFooter() {
       <ul><li>دليل الاستخدام</li><li>الأسئلة الشائعة</li><li>سياسة الإلغاء</li></ul>
     </div>
   </div>
-  <div class="note">${esc(getSetting('footer_note', 'بيانات تجريبية للعرض.'))} · © 2026 Bookly Pro</div>
+  <div class="note">© 2026 Bookly Pro</div>
 </footer>`;
 }
 

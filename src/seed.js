@@ -9,6 +9,9 @@ const FIRST = [
   'مي', 'طه', 'أمنية', 'رمضان', 'نادية', 'شريف', 'ليلى', 'عادل', 'هدى', 'منال',
 ];
 
+const FIRST_EN = ['Mona', 'Salma', 'Youssef', 'Mahmoud', 'Nour', 'Hend', 'Karim', 'Ahmed', 'Malak', 'Omar', 'Doaa', 'Ziad', 'Fatma', 'Tarek', 'Reem', 'Hossam', 'Sara', 'Bilal', 'Eman', 'Mohamed', 'Asmaa', 'Khaled', 'Yasmin', 'Amr', 'Naglaa', 'Seif', 'Marwa', 'Islam', 'Shaimaa', 'Yasser', 'Heba', 'Mostafa', 'Dina', 'Emad', 'Rania', 'Ayman', 'Basant', 'Hazem', 'Siham', 'Waleed', 'Mai', 'Taha', 'Omnia', 'Ramadan', 'Nadia', 'Sherif', 'Laila', 'Adel', 'Hoda', 'Manal'];
+const FAMILY_EN = ['Khaled', 'Ali', 'Abdelrahman', 'Fathy', 'Samir', 'Mostafa', 'Ibrahim', 'Hassan', 'Sherif', 'Maher', 'Nasser', 'Elsayed', 'Mansour', 'Abdallah', 'Yasser', 'Saber', 'Refaat', 'Saeed', 'Hamdy', 'Ramadan', 'Anwar', 'Ashraf', 'Abdelhamid', 'Kamel', 'Raafat', 'Moneer', 'Abdelal', 'Zaki', 'Shaaban', 'Talaat', 'Atef', 'Gamal', 'Lotfy', 'Nabil', 'Wagdy', 'Hany', 'Samy', 'Shaker', 'Adel', 'Ezzeldin', 'Fouad', 'Saad', 'Mubarak', 'Kassem', 'Badawy', 'Elshazly'];
+
 const FAMILY = [
   'خالد', 'علي', 'عبد الرحمن', 'فتحي', 'سمير', 'مصطفى', 'إبراهيم', 'حسن', 'شريف', 'ماهر',
   'ناصر', 'السيد', 'منصور', 'عبد الله', 'ياسر', 'صابر', 'رفعت', 'سعيد', 'حمدي', 'رمضان',
@@ -126,18 +129,18 @@ export function seed() {
 
   // ---- 2,300 customers: 50 first names x 46 family names ----
   const insCustomer = db.prepare(
-    'INSERT INTO customers (name, phone, email, city, joined_at, notes) VALUES (?, ?, ?, ?, ?, ?)'
+    'INSERT INTO customers (name, name_en, phone, email, city, joined_at, notes) VALUES (?, ?, ?, ?, ?, ?, ?)'
   );
   let n = 0;
-  for (const f of FIRST) {
-    for (const l of FAMILY) {
+  FIRST.forEach((f, fi) => {
+    FAMILY.forEach((l, li) => {
       n += 1;
       const phone = `01${(n % 2 === 0 ? '00' : '01')} ${String(100 + (n % 900))} ${String(10000 + ((n * 37) % 89999))}`;
       const joined = new Date();
       joined.setDate(joined.getDate() - (n % 640));
-      insCustomer.run(`${f} ${l}`, phone, `customer${n}@bookly.app`, CITIES[n % CITIES.length], joined.toISOString(), '');
-    }
-  }
+      insCustomer.run(`${f} ${l}`, `${FIRST_EN[fi]} ${FAMILY_EN[li]}`, phone, `customer${n}@bookly.app`, CITIES[n % CITIES.length], joined.toISOString(), '');
+    });
+  });
 
   const insBooking = db.prepare(
     'INSERT INTO bookings (reference, customer_id, service_id, provider_id, branch_id, day, time, status, amount, deposit, deposit_paid, source, note, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
@@ -155,7 +158,12 @@ export function seed() {
   const serviceRow = (id) => SERVICES[id - 1];
   const providerRow = (id) => PROVIDERS[id - 1];
 
+  const usedSlots = new Set();
   function addBooking({ customerId, serviceId, providerId, day, time, status, source = 'الموقع', depositPaid = false, createdAt }) {
+    // one booking per provider, day and time: a double-booked slot is a demo bug, not data
+    const slotKey = `${providerId}|${day}|${time}`;
+    if (usedSlots.has(slotKey) && status !== 'ملغي') return null;
+    if (status !== 'ملغي') usedSlots.add(slotKey);
     ref += 1;
     const svc = serviceRow(serviceId);
     const prov = providerRow(providerId);

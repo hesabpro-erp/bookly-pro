@@ -1,5 +1,5 @@
 import { doc, esc, icon , brandLockup, langSwitch } from './layout.js';
-import { t } from '../i18n.js';
+import { t, isEn } from '../i18n.js';
 import { money, num, arDateTime, arWeekday, arClock, arDayMonth } from '../format.js';
 
 function shell({ title, subtitle, body, tabs, user }) {
@@ -70,7 +70,7 @@ export function providerAppPage({ user, portal, act = '', flash = '', error = ''
       <div class="m-row"><span>أرباحي</span><span>${esc(money(portal.earnings))}</span></div>
       ${
         portal.oldestPending
-          ? `<div class="m-card-note">${esc('حجز في الانتظار')} · ${esc(t(portal.oldestPending.customer))} · ${esc(arDayMonth(portal.oldestPending.day))} · ${esc(arClock(portal.oldestPending.time))}</div>
+          ? `<div class="m-card-note">${esc('حجز في الانتظار')} · ${esc(isEn() && portal.oldestPending.customer_en ? portal.oldestPending.customer_en : t(portal.oldestPending.customer))} · ${esc(arDayMonth(portal.oldestPending.day))} · ${esc(arClock(portal.oldestPending.time))}</div>
       <form method="post" action="/m/provider/accept">
         <button class="m-btn" type="submit">قبول الحجز</button>
       </form>
@@ -161,7 +161,7 @@ export function customerAppPage({ user, portal, act = '', flash = '', error = ''
 // destructive action in the app.
 export function providerDeclinePage({ user, booking, error = '' }) {
   const body = `<div class="m-card-note">${error ? esc(error) : ''}</div>
-    <div class="m-row"><span>${esc('العميل')}</span><span>${esc(t(booking.customer))}</span></div>
+    <div class="m-row"><span>${esc('العميل')}</span><span>${esc(isEn() && booking.customer_en ? booking.customer_en : t(booking.customer))}</span></div>
     <div class="m-row"><span>${esc('الموعد')}</span><span>${esc(arDayMonth(booking.day))} · ${esc(arClock(booking.time))}</span></div>
     <div class="m-row"><span>${esc('المرجع')}</span><span dir="ltr">${esc(booking.reference)}</span></div>
     <p class="m-note">${esc('لو رفضت الحجز، الوقت يرجع متاح للعملاء تاني، والعميل بيوصله إشعار بالإلغاء. الخطوة دي مش ممكن التراجع عنها.')}</p>

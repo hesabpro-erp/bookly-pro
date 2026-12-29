@@ -473,7 +473,7 @@ const server = http.createServer(async (req, res) => {
       if (!['admin', 'staff'].includes(user.role)) return redirect(res, homeFor(user));
       const providerId = user.provider_id || 1;
       const pending = one(
-        "SELECT b.*, c.name AS customer FROM bookings b JOIN customers c ON c.id = b.customer_id WHERE b.provider_id = ? AND b.status = 'في الانتظار' ORDER BY b.day, b.time LIMIT 1",
+        "SELECT b.*, c.name AS customer, c.name_en AS customer_en FROM bookings b JOIN customers c ON c.id = b.customer_id WHERE b.provider_id = ? AND b.status = 'في الانتظار' ORDER BY b.day, b.time LIMIT 1",
         providerId
       );
       if (!pending) {
@@ -490,7 +490,7 @@ const server = http.createServer(async (req, res) => {
       if (!['admin', 'staff'].includes(user.role)) return redirect(res, homeFor(user));
       const providerId = user.provider_id || 1;
       const pending = one(
-        "SELECT b.*, c.name AS customer FROM bookings b JOIN customers c ON c.id = b.customer_id WHERE b.provider_id = ? AND b.status = 'في الانتظار' ORDER BY b.day, b.time LIMIT 1",
+        "SELECT b.*, c.name AS customer, c.name_en AS customer_en FROM bookings b JOIN customers c ON c.id = b.customer_id WHERE b.provider_id = ? AND b.status = 'في الانتظار' ORDER BY b.day, b.time LIMIT 1",
         providerId
       );
       if (!pending) {
@@ -508,7 +508,7 @@ const server = http.createServer(async (req, res) => {
       const body = await readBody(req);
       const id = Number(body.get('id'));
       const booking = one(
-        "SELECT b.*, c.name AS customer FROM bookings b JOIN customers c ON c.id = b.customer_id WHERE b.id = ? AND b.provider_id = ?",
+        "SELECT b.*, c.name AS customer, c.name_en AS customer_en FROM bookings b JOIN customers c ON c.id = b.customer_id WHERE b.id = ? AND b.provider_id = ?",
         id,
         providerId
       );
