@@ -2,7 +2,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { one, all, run, isSeeded } from './src/db.js';
+import { one, all, run, isSeeded, migrateEnumCodes } from './src/db.js';
 import { seed } from './src/seed.js';
 import { verifyPassword, signSession, readSession } from './src/auth.js';
 import * as q from './src/queries.js';
@@ -128,14 +128,14 @@ function nextRef() {
   return `BK-${5001 + n}`;
 }
 
-function createBooking({ customerId, serviceId, providerId, day, time, status = 'مؤكد', source = 'لوحة التحكم', depositPaid = false }) {
+function createBooking({ customerId, serviceId, providerId, day, time, status = 'confirmed', source = 'dashboard', depositPaid = false }) {
   const svc = one('SELECT * FROM services WHERE id = ?', serviceId);
   const prov = one('SELECT * FROM providers WHERE id = ?', providerId);
   if (!svc || !prov) return { ok: false, error: 'اختر الخدمة ومقدم الخدمة' };
   // A slot is taken while a live booking holds it; cancelling frees it again.
   const clash = one(
     `SELECT id FROM bookings WHERE provider_id = ? AND day = ? AND time = ?
-       AND status NOT IN ('ملغي') LIMIT 1`,
+       AND status NOT IN ('cancelled') LIMIT 1`,
     providerId, day, time
   );
   if (clash) return { ok: false, error: 'الوقت ده محجوز لمقدم الخدمة، اختار وقت تاني' };
@@ -159,7 +159,7 @@ function createBooking({ customerId, serviceId, providerId, day, time, status = 
   );
   const id = Number(res.lastInsertRowid);
   if (depositPaid) {
-    run("INSERT INTO payments (booking_id, amount, kind, method, status, created_at) VALUES (?, ?, 'عربون', 'فيزا', 'مدفوع', ?)", id, svc.deposit, now);
+    run("INSERT INTO payments (booking_id, amount, kind, method, status, created_at) VALUES (?, ?, 'deposit', 'card', 'paid', ?)", id, svc.deposit, now);
   }
   return { ok: true, id, service: svc.name, price: svc.price };
 }
@@ -322,7 +322,7 @@ const server = http.createServer(async (req, res) => {
           providerId: Number(body.get('provider_id')),
           day: String(body.get('day') || todayIso()),
           time: String(body.get('time') || '17:00'),
-          status: 'مؤكد',
+          status: 'confirmed',
           depositPaid: true,
         });
         redirect(
@@ -346,7 +346,7 @@ const server = http.createServer(async (req, res) => {
             'UPDATE bookings SET day = ?, time = ?, status = ? WHERE id = ?',
             String(body.get('day')),
             String(body.get('time')),
-            'مؤكد',
+            'confirmed',
             Number(body.get('id'))
           );
           redirect(res, `/app/reschedule?msg=${encodeURIComponent('تم تأجيل الحجز وتحديث التقويم')}`);
@@ -461,7 +461,7 @@ const server = http.createServer(async (req, res) => {
 
       if (pathname === '/app/reschedule/cancel' && req.method === 'POST') {
         const body = await readBody(req);
-        run("UPDATE bookings SET status = 'ملغي' WHERE id = ?", Number(body.get('id')));
+        run("UPDATE bookings SET status = 'cancelled' WHERE id = ?", Number(body.get('id')));
         redirect(res, `/app/reschedule?msg=${encodeURIComponent('تم إلغاء الحجز')}`);
         return;
       }
@@ -473,7 +473,7 @@ const server = http.createServer(async (req, res) => {
 
       if (pathname === '/app/waitlist/status' && req.method === 'POST') {
         const body = await readBody(req);
-        run('UPDATE waitlist SET status = ? WHERE id = ?', String(body.get('status') || 'تم التواصل'), Number(body.get('id')));
+        run('UPDATE waitlist SET status = ? WHERE id = ?', String(body.get('status') || 'contacted'), Number(body.get('id')));
         redirect(res, `/app/waitlist?msg=${encodeURIComponent('تم تحديث حالة طلب الانتظار')}`);
         return;
       }
@@ -485,7 +485,7 @@ const server = http.createServer(async (req, res) => {
 
       if (pathname === '/app/reminders/send' && req.method === 'POST') {
         const body = await readBody(req);
-        run("UPDATE reminders SET status = 'مرسل', send_at = ? WHERE id = ?", new Date().toISOString(), Number(body.get('id')));
+        run("UPDATE reminders SET status = 'sent', send_at = ? WHERE id = ?", new Date().toISOString(), Number(body.get('id')));
         redirect(res, `/app/reminders?msg=${encodeURIComponent('تم إرسال التذكير')}`);
         return;
       }
@@ -497,7 +497,7 @@ const server = http.createServer(async (req, res) => {
 
       if (pathname === '/app/reviews/publish' && req.method === 'POST') {
         const body = await readBody(req);
-        run("UPDATE reviews SET status = 'منشور' WHERE id = ?", Number(body.get('id')));
+        run("UPDATE reviews SET status = 'published' WHERE id = ?", Number(body.get('id')));
         redirect(res, `/app/reviews?msg=${encodeURIComponent('تم نشر التقييم')}`);
         return;
       }
@@ -570,14 +570,14 @@ const server = http.createServer(async (req, res) => {
       if (!['admin', 'staff'].includes(user.role)) return redirect(res, homeFor(user));
       const providerId = user.provider_id || 1;
       const pending = one(
-        "SELECT b.*, c.name AS customer, c.name_en AS customer_en FROM bookings b JOIN customers c ON c.id = b.customer_id WHERE b.provider_id = ? AND b.status = 'في الانتظار' ORDER BY b.day, b.time LIMIT 1",
+        "SELECT b.*, c.name AS customer, c.name_en AS customer_en FROM bookings b JOIN customers c ON c.id = b.customer_id WHERE b.provider_id = ? AND b.status = 'waiting' ORDER BY b.day, b.time LIMIT 1",
         providerId
       );
       if (!pending) {
         redirect(res, `/m/provider?err=${encodeURIComponent('مفيش حجوزات في الانتظار دلوقتي')}`);
         return;
       }
-      run("UPDATE bookings SET status = 'مؤكد' WHERE id = ?", pending.id);
+      run("UPDATE bookings SET status = 'confirmed' WHERE id = ?", pending.id);
       redirect(res, `/m/provider?msg=${encodeURIComponent(`تم قبول حجز ${pending.customer} — ${pending.reference}`)}`);
       return;
     }
@@ -587,7 +587,7 @@ const server = http.createServer(async (req, res) => {
       if (!['admin', 'staff'].includes(user.role)) return redirect(res, homeFor(user));
       const providerId = user.provider_id || 1;
       const pending = one(
-        "SELECT b.*, c.name AS customer, c.name_en AS customer_en FROM bookings b JOIN customers c ON c.id = b.customer_id WHERE b.provider_id = ? AND b.status = 'في الانتظار' ORDER BY b.day, b.time LIMIT 1",
+        "SELECT b.*, c.name AS customer, c.name_en AS customer_en FROM bookings b JOIN customers c ON c.id = b.customer_id WHERE b.provider_id = ? AND b.status = 'waiting' ORDER BY b.day, b.time LIMIT 1",
         providerId
       );
       if (!pending) {
@@ -613,12 +613,12 @@ const server = http.createServer(async (req, res) => {
         redirect(res, `/m/provider?err=${encodeURIComponent('الحجز مش موجود')}`);
         return;
       }
-      if (booking.status !== 'في الانتظار') {
+      if (booking.status !== 'waiting') {
         redirect(res, `/m/provider?err=${encodeURIComponent('الحجز ده اتحدد خلاص، مش ممكن يترفض')}`);
         return;
       }
       // cancelling frees the slot: the conflict guard ignores cancelled bookings
-      run("UPDATE bookings SET status = 'ملغي' WHERE id = ?", id);
+      run("UPDATE bookings SET status = 'cancelled' WHERE id = ?", id);
       redirect(res, `/m/provider?msg=${encodeURIComponent(`تم رفض حجز ${booking.customer} — ${booking.reference}، والوقت رجع متاح`)}`);
       return;
     }
@@ -650,8 +650,8 @@ const server = http.createServer(async (req, res) => {
         providerId: Number(body.get('provider_id')),
         day: String(body.get('day') || todayIso(1)),
         time: String(body.get('time') || '17:00'),
-        status: 'مؤكد',
-        source: 'التطبيق',
+        status: 'confirmed',
+        source: 'app',
         depositPaid: true,
       });
       redirect(
@@ -667,14 +667,14 @@ const server = http.createServer(async (req, res) => {
       if (!user) return redirect(res, '/login');
       if (user.role !== 'customer' || !user.customer_id) return redirect(res, homeFor(user));
       const pending = one(
-        "SELECT * FROM bookings WHERE customer_id = ? AND status = 'في الانتظار' ORDER BY day, time LIMIT 1",
+        "SELECT * FROM bookings WHERE customer_id = ? AND status = 'waiting' ORDER BY day, time LIMIT 1",
         user.customer_id
       );
       if (!pending) {
         redirect(res, `/m/customer?err=${encodeURIComponent('مفيش حجز محتاج تأكيد')}`);
         return;
       }
-      run("UPDATE bookings SET status = 'مؤكد' WHERE id = ?", pending.id);
+      run("UPDATE bookings SET status = 'confirmed' WHERE id = ?", pending.id);
       redirect(res, `/m/customer?msg=${encodeURIComponent(`تم تأكيد حجز ${pending.reference}`)}`);
       return;
     }
@@ -710,6 +710,18 @@ const server = http.createServer(async (req, res) => {
     failurePage(res, { status: 500 });
   }
 });
+
+// The boot migration runs before the server takes a request: any Arabic label still
+// stored in an enumerated column is mapped to its code, and anything unrecognised is
+// left alone and logged.
+try {
+  const result = migrateEnumCodes();
+  if (result.migrated) {
+    console.log('[enum migration] labels mapped to codes; unrecognised values:', result.log.length);
+  }
+} catch (error) {
+  console.error('[enum migration] failed', error);
+}
 
 server.listen(PORT, () => {
   console.log(`Bookly Pro running on http://localhost:${PORT}`);

@@ -64,18 +64,18 @@ const REVIEW_BODIES = [
 ];
 
 const MESSAGES = [
-  [1, 'واتساب', 'تأكيد موعد بكرة', 'ممكن تأكدولي موعد بكرة الساعة ٥؟', 'جديد'],
-  [3, 'اتصال', 'استفسار عن السعر', 'بتسأل عن سعر صيانة التكييف وهل فيه ضمان؟', 'جديد'],
-  [7, 'الموقع', 'تغيير ميعاد', 'محتاج أغير ميعاد الصبغة لبعد بكرة.', 'جديد'],
-  [12, 'واتساب', 'عربون الحجز', 'دفعت العربون بالفيزا ووصلتني رسالة تأكيد.', 'تم الرد'],
-  [18, 'الموقع', 'شكوى تأخير', 'الخدمة بدأت متأخرة ٢٠ دقيقة عن الميعاد.', 'تم الرد'],
-  [24, 'واتساب', 'عرض جديد', 'سمعت عن عرض الصبغة، لسه متاح؟', 'مقروء'],
-  [31, 'الموقع', 'حجز لأول مرة', 'ممكن أحجز لأول مرة عند مروة؟', 'جديد'],
-  [44, 'اتصال', 'سؤال عن الفرع', 'فرع مدينة نصر بيفتح الجمعة؟', 'مقروء'],
-  [52, 'واتساب', 'تذكير', 'شكرًا على التذكير، هحضر في الميعاد.', 'تم الرد'],
-  [63, 'الموقع', 'إلغاء حجز', 'محتاج ألغي حجز النهاردة للأسف.', 'جديد'],
-  [77, 'واتساب', 'متابعة', 'الخدمة كانت ممتازة، عايز أحجز تاني الأسبوع الجاي.', 'مقروء'],
-  [90, 'اتصال', 'فاتورة', 'ممكن تبعتولي فاتورة الخدمة على الواتساب؟', 'جديد'],
+  [1, 'whatsapp', 'تأكيد موعد بكرة', 'ممكن تأكدولي موعد بكرة الساعة ٥؟', 'new'],
+  [3, 'call', 'استفسار عن السعر', 'بتسأل عن سعر صيانة التكييف وهل فيه ضمان؟', 'new'],
+  [7, 'website', 'تغيير ميعاد', 'محتاج أغير ميعاد الصبغة لبعد بكرة.', 'new'],
+  [12, 'whatsapp', 'عربون الحجز', 'دفعت العربون بالفيزا ووصلتني رسالة تأكيد.', 'replied'],
+  [18, 'website', 'شكوى تأخير', 'الخدمة بدأت متأخرة ٢٠ دقيقة عن الميعاد.', 'replied'],
+  [24, 'whatsapp', 'عرض جديد', 'سمعت عن عرض الصبغة، لسه متاح؟', 'read'],
+  [31, 'website', 'حجز لأول مرة', 'ممكن أحجز لأول مرة عند مروة؟', 'new'],
+  [44, 'call', 'سؤال عن الفرع', 'فرع مدينة نصر بيفتح الجمعة؟', 'read'],
+  [52, 'whatsapp', 'تذكير', 'شكرًا على التذكير، هحضر في الميعاد.', 'replied'],
+  [63, 'website', 'إلغاء حجز', 'محتاج ألغي حجز النهاردة للأسف.', 'new'],
+  [77, 'whatsapp', 'متابعة', 'الخدمة كانت ممتازة، عايز أحجز تاني الأسبوع الجاي.', 'read'],
+  [90, 'call', 'فاتورة', 'ممكن تبعتولي فاتورة الخدمة على الواتساب؟', 'new'],
 ];
 
 export function isoDay(offset) {
@@ -159,11 +159,11 @@ export function seed() {
   const providerRow = (id) => PROVIDERS[id - 1];
 
   const usedSlots = new Set();
-  function addBooking({ customerId, serviceId, providerId, day, time, status, source = 'الموقع', depositPaid = false, createdAt }) {
+  function addBooking({ customerId, serviceId, providerId, day, time, status, source = 'website', depositPaid = false, createdAt }) {
     // one booking per provider, day and time: a double-booked slot is a demo bug, not data
     const slotKey = `${providerId}|${day}|${time}`;
-    if (usedSlots.has(slotKey) && status !== 'ملغي') return null;
-    if (status !== 'ملغي') usedSlots.add(slotKey);
+    if (usedSlots.has(slotKey) && status !== 'cancelled') return null;
+    if (status !== 'cancelled') usedSlots.add(slotKey);
     ref += 1;
     const svc = serviceRow(serviceId);
     const prov = providerRow(providerId);
@@ -186,10 +186,10 @@ export function seed() {
     );
     const id = Number(res.lastInsertRowid);
     if (depositPaid) {
-      insPayment.run(id, svc[4], 'عربون', rand() > 0.5 ? 'فيزا' : 'محفظة', 'مدفوع', created);
+      insPayment.run(id, svc[4], 'deposit', rand() > 0.5 ? 'card' : 'wallet', 'paid', created);
     }
-    if (status === 'مكتمل') {
-      insPayment.run(id, svc[2] - (depositPaid ? svc[4] : 0), 'دفعة', 'كاش', 'مدفوع', created);
+    if (status === 'completed') {
+      insPayment.run(id, svc[2] - (depositPaid ? svc[4] : 0), 'payment', 'cash', 'paid', created);
     }
     return id;
   }
@@ -204,7 +204,7 @@ export function seed() {
       const serviceId = ((providerId + i) % 8) + 1;
       const time = SLOTS[(slotCursor * 3 + i) % SLOTS.length];
       slotCursor += 1;
-      const status = providerId === 1 ? (i < 5 ? 'مؤكد' : 'في الانتظار') : i < 3 ? 'مكتمل' : i < 6 ? 'مؤكد' : 'في الانتظار';
+      const status = providerId === 1 ? (i < 5 ? 'confirmed' : 'waiting') : i < 3 ? 'completed' : i < 6 ? 'confirmed' : 'waiting';
       addBooking({
         customerId: nextCustomer(),
         serviceId,
@@ -212,7 +212,7 @@ export function seed() {
         day: today,
         time,
         status,
-        source: i % 3 === 0 ? 'الموقع' : i % 3 === 1 ? 'واتساب' : 'التطبيق',
+        source: i % 3 === 0 ? 'website' : i % 3 === 1 ? 'whatsapp' : 'app',
         depositPaid: i % 2 === 0,
       });
     }
@@ -233,13 +233,13 @@ export function seed() {
       providerId: 1,
       day: isoDay(p.day),
       time: p.time,
-      status: 'مكتمل',
+      status: 'completed',
       depositPaid: true,
     });
   }
   // a couple of cancellations / no-shows for provider 1 this month
-  addBooking({ customerId: nextCustomer(), serviceId: 1, providerId: 1, day: isoDay(-5), time: '18:00', status: 'لم يحضر' });
-  addBooking({ customerId: nextCustomer(), serviceId: 5, providerId: 1, day: isoDay(-8), time: '19:00', status: 'ملغي' });
+  addBooking({ customerId: nextCustomer(), serviceId: 1, providerId: 1, day: isoDay(-5), time: '18:00', status: 'no_show' });
+  addBooking({ customerId: nextCustomer(), serviceId: 5, providerId: 1, day: isoDay(-8), time: '19:00', status: 'cancelled' });
 
   // ---- past 13 days for providers 2..6 ----
   const PAST = [44, 51, 39, 47, 55, 42, 49, 38, 53, 46, 50, 41, 48];
@@ -250,7 +250,7 @@ export function seed() {
       const serviceId = ((i * 3 + providerId) % 8) + 1;
       const time = SLOTS[(i * 5 + dayIdx) % SLOTS.length];
       const roll = rand();
-      const status = roll > 0.9 ? 'ملغي' : roll > 0.84 ? 'لم يحضر' : 'مكتمل';
+      const status = roll > 0.9 ? 'cancelled' : roll > 0.84 ? 'no_show' : 'completed';
       addBooking({
         customerId: nextCustomer(),
         serviceId,
@@ -258,7 +258,7 @@ export function seed() {
         day,
         time,
         status,
-        source: i % 4 === 0 ? 'واتساب' : i % 4 === 1 ? 'التطبيق' : 'الموقع',
+        source: i % 4 === 0 ? 'whatsapp' : i % 4 === 1 ? 'app' : 'website',
         depositPaid: i % 3 === 0,
       });
     }
@@ -278,8 +278,8 @@ export function seed() {
         providerId,
         day,
         time,
-        status: i % 5 === 0 ? 'في الانتظار' : 'مؤكد',
-        source: i % 2 === 0 ? 'الموقع' : 'واتساب',
+        status: i % 5 === 0 ? 'waiting' : 'confirmed',
+        source: i % 2 === 0 ? 'website' : 'whatsapp',
         depositPaid: i % 3 === 0,
       });
     }
@@ -293,7 +293,7 @@ export function seed() {
     providerId: 1,
     day: thursday,
     time: '17:00',
-    status: 'في الانتظار',
+    status: 'waiting',
     depositPaid: true,
   });
 
@@ -313,12 +313,12 @@ export function seed() {
       null,
       rating,
       REVIEW_BODIES[i % REVIEW_BODIES.length],
-      i % 17 === 0 ? 'معلق' : 'منشور',
+      i % 17 === 0 ? 'pending' : 'published',
       at.toISOString()
     );
   }
   for (let p = 1; p <= 6; p++) {
-    const agg = one('SELECT round(avg(rating),1) AS r, count(*) AS n FROM reviews WHERE provider_id = ? AND status = ?', p, 'منشور');
+    const agg = one('SELECT round(avg(rating),1) AS r, count(*) AS n FROM reviews WHERE provider_id = ? AND status = ?', p, 'published');
     run('UPDATE providers SET rating = ?, reviews_count = ? WHERE id = ?', agg.r, agg.n, p);
   }
 
@@ -327,14 +327,14 @@ export function seed() {
     'INSERT INTO waitlist (customer_id, service_id, provider_id, day, window, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)'
   );
   const WAIT = [
-    [12, 3, 3, 1, 'بعد الظهر', 'منتظر'],
-    [44, 7, 1, 1, 'مسائي', 'منتظر'],
-    [77, 6, 5, 2, 'صباحي', 'تم التواصل'],
-    [105, 1, 1, 0, 'أي وقت', 'منتظر'],
-    [230, 2, 2, 1, 'مسائي', 'منتظر'],
-    [311, 4, 4, 3, 'بعد الظهر', 'تحول لحجز'],
-    [420, 8, 3, 2, 'صباحي', 'منتظر'],
-    [512, 5, 6, 0, 'مسائي', 'منتظر'],
+    [12, 3, 3, 1, 'afternoon', 'waiting'],
+    [44, 7, 1, 1, 'evening', 'waiting'],
+    [77, 6, 5, 2, 'morning', 'contacted'],
+    [105, 1, 1, 0, 'any', 'waiting'],
+    [230, 2, 2, 1, 'evening', 'waiting'],
+    [311, 4, 4, 3, 'afternoon', 'converted'],
+    [420, 8, 3, 2, 'morning', 'waiting'],
+    [512, 5, 6, 0, 'evening', 'waiting'],
   ];
   WAIT.forEach((w, i) => {
     insWait.run(w[0], w[1], w[2], isoDay(w[3]), w[4], w[5], new Date(Date.now() - i * 3600_000).toISOString());
@@ -344,7 +344,7 @@ export function seed() {
   const insRem = db.prepare('INSERT INTO reminders (booking_id, channel, send_at, status) VALUES (?, ?, ?, ?)');
   const tomorrowBookings = allTomorrow();
   tomorrowBookings.forEach((b, i) => {
-    insRem.run(b.id, i % 3 === 0 ? 'واتساب' : 'رسالة SMS', new Date(`${b.day}T09:00:00`).toISOString(), i % 7 === 0 ? 'مجدول' : 'مرسل');
+    insRem.run(b.id, i % 3 === 0 ? 'whatsapp' : 'sms', new Date(`${b.day}T09:00:00`).toISOString(), i % 7 === 0 ? 'scheduled' : 'sent');
   });
 
   // ---- messages ----

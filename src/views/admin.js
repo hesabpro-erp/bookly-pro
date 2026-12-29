@@ -1,14 +1,20 @@
 import { adminShell, esc } from './layout.js';
+import {
+  BOOKING_STATUS, BOOKING_SOURCE, PAY_KIND, PAY_METHOD, PAY_STATUS,
+  REMINDER_CHANNEL, REMINDER_STATUS, REVIEW_STATUS, WAITLIST_STATUS, WAITLIST_WINDOW,
+  MESSAGE_CHANNEL, MESSAGE_STATUS, label,
+} from '../enums.js';
 import { money, num, arDateTime, arDayMonth, arWeekday, arClock, todayIso } from '../format.js';
 
-const GREEN = ['مكتمل', 'مدفوع', 'منشور', 'مرسل', 'تحول لحجز', 'مؤكد'];
-const AMBER = ['في الانتظار', 'معلق', 'مجدول', 'منتظر', 'عربون'];
-const NAVY = ['مقروء', 'تم التواصل', 'دفعة'];
-const RED = ['ملغي', 'لم يحضر', 'فشل', 'مسترد'];
+const GREEN = ['completed', 'paid', 'published', 'sent', 'converted', 'confirmed'];
+const AMBER = ['waiting', 'pending', 'scheduled', 'deposit'];
+const NAVY = ['read', 'contacted', 'payment'];
+const RED = ['cancelled', 'no_show', 'failed', 'refunded'];
 
-function chip(status) {
-  const cls = GREEN.includes(status) ? '' : AMBER.includes(status) ? 'amber' : NAVY.includes(status) ? 'navy' : RED.includes(status) ? 'red' : 'grey';
-  return `<span class="chip ${cls}">${esc(status)}</span>`;
+// A chip takes a stored code and shows its label; the colour follows the code.
+function chip(code, map) {
+  const cls = GREEN.includes(code) ? '' : AMBER.includes(code) ? 'amber' : NAVY.includes(code) ? 'navy' : RED.includes(code) ? 'red' : 'grey';
+  return `<span class="chip ${cls}">${esc(map ? label(map, code) : code)}</span>`;
 }
 
 function kpi(label, value, hint = '', tone = '') {
@@ -227,7 +233,7 @@ export function calendarPage({ user, days, bookings, day, stats, flash }) {
               <td class="cell-muted">${esc(b.provider)}</td>
               <td class="cell-muted">${esc(b.branch)}</td>
               <td class="money">${esc(money(b.amount))}</td>
-              <td>${chip(b.status)}</td>
+              <td>${chip(b.status, BOOKING_STATUS)}</td>
             </tr>`
             )
             .join('\n          ')}
@@ -259,7 +265,7 @@ export function bookingPage({ user, upcoming, stats, services, providers, flash,
             <div class="meta">${esc(b.service)} · ${esc(b.provider)}</div>
           </div>
           <div class="cell-muted">${esc(arWeekday(b.day))} ${esc(arDayMonth(b.day))} · ${esc(money(b.amount))}</div>
-          <div class="inline-actions">${chip(b.status)}</div>
+          <div class="inline-actions">${chip(b.status, BOOKING_STATUS)}</div>
         </div>`
         )
         .join('\n      ')}
@@ -308,10 +314,10 @@ export function paymentsPage({ user, payments, summary, flash }) {
               <td class="cell-strong">${esc(p.reference)}</td>
               <td>${esc(p.customer)}</td>
               <td class="cell-muted">${esc(p.service)}</td>
-              <td>${chip(p.kind)}</td>
-              <td class="cell-muted">${esc(p.method)}</td>
+              <td>${chip(p.kind, PAY_KIND)}</td>
+              <td class="cell-muted">${esc(label(PAY_METHOD, p.method))}</td>
               <td class="cell-strong">${esc(money(p.amount))}</td>
-              <td>${chip(p.status)}</td>
+              <td>${chip(p.status, PAY_STATUS)}</td>
               <td class="cell-muted">${esc(arDateTime(p.created_at))}</td>
             </tr>`
             )
@@ -411,11 +417,11 @@ export function waitlistPage({ user, rows, stats, flash }) {
               <td>${esc(w.service)}</td>
               <td class="cell-muted">${esc(w.provider)}</td>
               <td class="cell-muted">${esc(arWeekday(w.day))} ${esc(arDayMonth(w.day))}</td>
-              <td class="cell-muted">${esc(w.window)}</td>
-              <td>${chip(w.status)}</td>
+              <td class="cell-muted">${esc(label(WAITLIST_WINDOW, w.window))}</td>
+              <td>${chip(w.status, WAITLIST_STATUS)}</td>
               <td class="inline-actions">
                 ${
-                  w.status === 'منتظر'
+                  w.status === 'waiting'
                     ? `<form method="post" action="/app/waitlist/status"><input type="hidden" name="id" value="${w.id}" /><input type="hidden" name="status" value="تم التواصل" /><button class="btn btn-sm btn-outline" type="submit">تم التواصل</button></form>`
                     : ''
                 }
@@ -451,12 +457,12 @@ export function remindersPage({ user, rows, stats, flash }) {
               <td class="cell-strong">${esc(r.customer)}</td>
               <td class="cell-muted">${esc(r.service)}</td>
               <td>${esc(arWeekday(r.day))} ${esc(arDayMonth(r.day))} · ${esc(r.time)}</td>
-              <td class="cell-muted">${esc(r.channel)}</td>
+              <td class="cell-muted">${esc(label(REMINDER_CHANNEL, r.channel))}</td>
               <td class="cell-muted">${esc(arDateTime(r.send_at))}</td>
-              <td>${chip(r.status)}</td>
+              <td>${chip(r.status, REMINDER_STATUS)}</td>
               <td class="inline-actions">
                 ${
-                  r.status === 'مجدول'
+                  r.status === 'scheduled'
                     ? `<form method="post" action="/app/reminders/send"><input type="hidden" name="id" value="${r.id}" /><button class="btn btn-sm btn-outline" type="submit">إرسال الآن</button></form>`
                     : ''
                 }
@@ -492,9 +498,9 @@ export function reviewsPage({ user, rows, stats, flash }) {
         </div>
         <div class="cell-muted"><span style="color:#e11d48;letter-spacing:2px">${stars(r.rating)}</span><br />${esc(arDateTime(r.created_at))}</div>
         <div class="inline-actions">
-          ${chip(r.status)}
+          ${chip(r.status, REVIEW_STATUS)}
           ${
-            r.status === 'معلق'
+            r.status === 'pending'
               ? `<form method="post" action="/app/reviews/publish"><input type="hidden" name="id" value="${r.id}" /><button class="btn btn-sm btn-outline" type="submit">نشر</button></form>`
               : ''
           }
@@ -547,11 +553,11 @@ export function reportsPage({ user, series, byService, byProvider, sources, stat
         .join('\n      ')}
       <div class="card-head" style="margin-top:18px"><h3>مصادر الحجز</h3></div>
       ${sources
-        .map((s) => `<div class="stat-line"><span>${esc(s.source)}</span><b>${esc(num(s.n))} · ${esc(Math.round((s.n / total) * 100))}%</b></div>`)
+        .map((s) => `<div class="stat-line"><span>${esc(label(BOOKING_SOURCE, s.source))}</span><b>${esc(num(s.n))} · ${esc(Math.round((s.n / total) * 100))}%</b></div>`)
         .join('\n      ')}
       <div class="card-head" style="margin-top:18px"><h3>حالات الحجز</h3></div>
       ${statuses
-        .map((s) => `<div class="stat-line"><span>${chip(s.status)}</span><b>${esc(num(s.n))} · ${esc(Math.round((s.n / total) * 100))}%</b></div>`)
+        .map((s) => `<div class="stat-line"><span>${chip(s.status, BOOKING_STATUS)}</span><b>${esc(num(s.n))} · ${esc(Math.round((s.n / total) * 100))}%</b></div>`)
         .join('\n      ')}
     </div>
   </div>`;

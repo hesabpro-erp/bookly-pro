@@ -6,19 +6,19 @@ export function todayKpis() {
   const day = isoDay(0);
   const todayBookings = one('SELECT count(*) AS n FROM bookings WHERE day = ?', day).n;
   const customers = one('SELECT count(*) AS n FROM customers').n;
-  const rating = Number(one("SELECT avg(rating) AS r FROM reviews WHERE status = 'منشور'").r).toFixed(1);
+  const rating = Number(one("SELECT avg(rating) AS r FROM reviews WHERE status = 'published'").r).toFixed(1);
   const revenueToday = one(
-    "SELECT coalesce(sum(amount),0) AS v FROM bookings WHERE day = ? AND status = 'مكتمل'",
+    "SELECT coalesce(sum(amount),0) AS v FROM bookings WHERE day = ? AND status = 'completed'",
     day
   ).v;
-  const pending = one("SELECT count(*) AS n FROM bookings WHERE status = 'في الانتظار'").n;
-  const completedToday = one("SELECT count(*) AS n FROM bookings WHERE day = ? AND status = 'مكتمل'", day).n;
+  const pending = one("SELECT count(*) AS n FROM bookings WHERE status = 'waiting'").n;
+  const completedToday = one("SELECT count(*) AS n FROM bookings WHERE day = ? AND status = 'completed'", day).n;
   return { todayBookings, customers, rating, revenueToday, pending, completedToday };
 }
 
 export function dailySeries(days = 14) {
   const rows = all(
-    `SELECT day, count(*) AS total, sum(CASE WHEN status = 'مكتمل' THEN 1 ELSE 0 END) AS completed
+    `SELECT day, count(*) AS total, sum(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) AS completed
      FROM bookings WHERE day >= ? AND day <= ? GROUP BY day ORDER BY day`,
     isoDay(-(days - 1)),
     isoDay(0)
@@ -49,7 +49,7 @@ export function servicesList() {
   return all(
     `SELECT s.*,
             (SELECT count(*) FROM bookings b WHERE b.service_id = s.id) AS bookings,
-            (SELECT coalesce(sum(amount),0) FROM bookings b WHERE b.service_id = s.id AND b.status = 'مكتمل') AS revenue
+            (SELECT coalesce(sum(amount),0) FROM bookings b WHERE b.service_id = s.id AND b.status = 'completed') AS revenue
      FROM services s ORDER BY s.id`
   );
 }
@@ -99,7 +99,7 @@ export function upcomingBookings(limit = 8) {
     `SELECT b.*, c.name AS customer, s.name AS service, p.name AS provider
      FROM bookings b JOIN customers c ON c.id = b.customer_id JOIN services s ON s.id = b.service_id
      JOIN providers p ON p.id = b.provider_id
-     WHERE b.day >= ? AND b.status IN ('مؤكد','في الانتظار') ORDER BY b.day, b.time LIMIT ?`,
+     WHERE b.day >= ? AND b.status IN ('confirmed','waiting') ORDER BY b.day, b.time LIMIT ?`,
     isoDay(0),
     limit
   );
@@ -109,9 +109,9 @@ export function bookingStats() {
   const today = isoDay(0);
   return {
     today: one('SELECT count(*) AS n FROM bookings WHERE day = ?', today).n,
-    pending: one("SELECT count(*) AS n FROM bookings WHERE status = 'في الانتظار'").n,
+    pending: one("SELECT count(*) AS n FROM bookings WHERE status = 'waiting'").n,
     week: one('SELECT count(*) AS n FROM bookings WHERE day >= ? AND day <= ?', today, isoDay(6)).n,
-    cancelled: one("SELECT count(*) AS n FROM bookings WHERE status IN ('ملغي','لم يحضر')").n,
+    cancelled: one("SELECT count(*) AS n FROM bookings WHERE status IN ('cancelled','no_show')").n,
     total: one('SELECT count(*) AS n FROM bookings').n,
   };
 }
@@ -121,7 +121,7 @@ export function calendarDays(days = 7) {
   for (let i = 0; i < days; i++) {
     const day = isoDay(i);
     const row = one(
-      `SELECT count(*) AS total, sum(CASE WHEN status = 'في الانتظار' THEN 1 ELSE 0 END) AS pending
+      `SELECT count(*) AS total, sum(CASE WHEN status = 'waiting' THEN 1 ELSE 0 END) AS pending
        FROM bookings WHERE day = ?`,
       day
     );
@@ -142,12 +142,12 @@ export function paymentsList(limit = 30) {
 
 export function paymentSummary() {
   const today = isoDay(0);
-  const deposits = one("SELECT coalesce(sum(amount),0) AS v, count(*) AS n FROM payments WHERE kind = 'عربون' AND status = 'مدفوع'");
+  const deposits = one("SELECT coalesce(sum(amount),0) AS v, count(*) AS n FROM payments WHERE kind = 'deposit' AND status = 'paid'");
   const todayPaid = one(
-    "SELECT coalesce(sum(amount),0) AS v FROM payments WHERE status = 'مدفوع' AND substr(created_at,1,10) = ?",
+    "SELECT coalesce(sum(amount),0) AS v FROM payments WHERE status = 'paid' AND substr(created_at,1,10) = ?",
     today
   ).v;
-  const total = one("SELECT coalesce(sum(amount),0) AS v FROM payments WHERE status = 'مدفوع'").v;
+  const total = one("SELECT coalesce(sum(amount),0) AS v FROM payments WHERE status = 'paid'").v;
   const refunds = one("SELECT coalesce(sum(amount),0) AS v FROM payments WHERE kind = 'استرداد'").v;
   return { deposits: deposits.v, depositCount: deposits.n, todayPaid, total, refunds };
 }
@@ -164,9 +164,9 @@ export function waitlistList(limit = 20) {
 export function waitlistStats() {
   return one(
     `SELECT count(*) AS total,
-            sum(CASE WHEN status = 'منتظر' THEN 1 ELSE 0 END) AS waiting,
-            sum(CASE WHEN status = 'تم التواصل' THEN 1 ELSE 0 END) AS contacted,
-            sum(CASE WHEN status = 'تحول لحجز' THEN 1 ELSE 0 END) AS converted
+            sum(CASE WHEN status = 'waiting' THEN 1 ELSE 0 END) AS waiting,
+            sum(CASE WHEN status = 'contacted' THEN 1 ELSE 0 END) AS contacted,
+            sum(CASE WHEN status = 'converted' THEN 1 ELSE 0 END) AS converted
      FROM waitlist`
   );
 }
@@ -183,8 +183,8 @@ export function remindersList(limit = 20) {
 export function reminderStats() {
   return one(
     `SELECT count(*) AS total,
-            sum(CASE WHEN status = 'مرسل' THEN 1 ELSE 0 END) AS sent,
-            sum(CASE WHEN status = 'مجدول' THEN 1 ELSE 0 END) AS scheduled
+            sum(CASE WHEN status = 'sent' THEN 1 ELSE 0 END) AS sent,
+            sum(CASE WHEN status = 'scheduled' THEN 1 ELSE 0 END) AS scheduled
      FROM reminders`
   );
 }
@@ -203,7 +203,7 @@ export function reviewStats() {
     `SELECT count(*) AS total,
             round(avg(rating),1) AS avg_rating,
             sum(CASE WHEN rating = 5 THEN 1 ELSE 0 END) AS five,
-            sum(CASE WHEN status = 'معلق' THEN 1 ELSE 0 END) AS pending
+            sum(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS pending
      FROM reviews`
   );
 }
@@ -211,7 +211,7 @@ export function reviewStats() {
 export function revenueByService() {
   return all(
     `SELECT s.name, s.price, count(b.id) AS bookings, coalesce(sum(b.amount),0) AS revenue
-     FROM services s LEFT JOIN bookings b ON b.service_id = s.id AND b.status = 'مكتمل'
+     FROM services s LEFT JOIN bookings b ON b.service_id = s.id AND b.status = 'completed'
      GROUP BY s.id ORDER BY revenue DESC`
   );
 }
@@ -219,7 +219,7 @@ export function revenueByService() {
 export function revenueByProvider() {
   return all(
     `SELECT p.name, p.photo, p.rating, count(b.id) AS bookings, coalesce(sum(b.amount),0) AS revenue
-     FROM providers p LEFT JOIN bookings b ON b.provider_id = p.id AND b.status = 'مكتمل'
+     FROM providers p LEFT JOIN bookings b ON b.provider_id = p.id AND b.status = 'completed'
      GROUP BY p.id ORDER BY revenue DESC`
   );
 }
@@ -229,7 +229,8 @@ export function sourceMix() {
 }
 
 export function statusMix() {
-  return all('SELECT status, count(*) AS n FROM bookings GROUP BY status ORDER BY n DESC');
+  // a tie is broken by the code so the list is stable between runs
+  return all('SELECT status, count(*) AS n FROM bookings GROUP BY status ORDER BY n DESC, status');
 }
 
 export function branchesList() {
@@ -257,25 +258,25 @@ export function providerPortal(providerId) {
   );
   const earnings = one(
     `SELECT coalesce(sum(amount),0) AS v FROM bookings
-     WHERE provider_id = ? AND status = 'مكتمل' AND substr(day,1,7) = ?`,
+     WHERE provider_id = ? AND status = 'completed' AND substr(day,1,7) = ?`,
     providerId,
     isoDay(0).slice(0, 7)
   ).v;
   const clients = one('SELECT count(DISTINCT customer_id) AS n FROM bookings WHERE provider_id = ?', providerId).n;
   const pending = one(
-    "SELECT count(*) AS n FROM bookings WHERE provider_id = ? AND status = 'في الانتظار'",
+    "SELECT count(*) AS n FROM bookings WHERE provider_id = ? AND status = 'waiting'",
     providerId
   ).n;
   const oldestPending = one(
     `SELECT b.*, c.name AS customer, c.name_en AS customer_en, s.name AS service FROM bookings b
      JOIN customers c ON c.id = b.customer_id JOIN services s ON s.id = b.service_id
-     WHERE b.provider_id = ? AND b.status = 'في الانتظار' ORDER BY b.day, b.time LIMIT 1`,
+     WHERE b.provider_id = ? AND b.status = 'waiting' ORDER BY b.day, b.time LIMIT 1`,
     providerId
   );
   const nextUp = all(
     `SELECT b.*, c.name AS customer, c.name_en AS customer_en, s.name AS service FROM bookings b
      JOIN customers c ON c.id = b.customer_id JOIN services s ON s.id = b.service_id
-     WHERE b.provider_id = ? AND b.day >= ? AND b.status IN ('مؤكد','في الانتظار')
+     WHERE b.provider_id = ? AND b.day >= ? AND b.status IN ('confirmed','waiting')
      ORDER BY b.day, b.time LIMIT 3`,
     providerId,
     isoDay(0)
@@ -291,7 +292,7 @@ export function customerPortal(customerId) {
     `SELECT b.*, s.name AS service, s.price, p.name AS provider, br.name AS branch
      FROM bookings b JOIN services s ON s.id = b.service_id JOIN providers p ON p.id = b.provider_id
      JOIN branches br ON br.id = b.branch_id
-     WHERE b.customer_id = ? AND b.day > ? AND b.status IN ('مؤكد','في الانتظار')
+     WHERE b.customer_id = ? AND b.day > ? AND b.status IN ('confirmed','waiting')
      ORDER BY b.day, b.time LIMIT 1`,
     customerId,
     isoDay(0)
