@@ -1,0 +1,128 @@
+// One dictionary + one helper for both languages.
+// Views stay single-source: every rendered page passes through localize().
+
+import BASE_DICT from './i18n.dict.js';
+import DATA from './i18n.data.js';
+
+export const AR = 'ar';
+export const EN = 'en';
+
+let current = AR;
+
+export function setLang(lang) {
+  current = lang === EN ? EN : AR;
+  return current;
+}
+export function getLang() { return current; }
+export function isEn() { return current === EN; }
+
+// Arabic source string -> English. Keys are the exact strings used in the views.
+export const DICT = { ...BASE_DICT, ...DATA };
+
+// Numeric / templated strings first, then exact phrases. No substring rewriting:
+// a string either matches a pattern, matches the dictionary exactly, or stays as is.
+const tr = (x) => DICT[String(x).trim()] || String(x).trim();
+const MONTH_EN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const AR_MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const CHANNEL = { 'اتصال': 'Call', 'واتساب': 'WhatsApp', 'الموقع': 'Website' };
+const ARW = '[\u0600-\u06FF][\u0600-\u06FF ]*';
+
+export const PATTERNS = [
+  // Whole-string patterns only: anchored at both ends, so a key can never match
+  // inside a word. Values (numbers, times, prices, phones) are carried through
+  // untouched and formatted by format.js with an explicit locale.
+  [/^(\d+) (يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر)$/, (m, d, mon) =>
+    `${d} ${MONTH_EN[AR_MONTHS.indexOf(mon)]}`],
+  [/^(\d+) (يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر) (\d{4})$/, (m, d, mon, y) =>
+    `${d} ${MONTH_EN[AR_MONTHS.indexOf(mon)]} ${y}`],
+  [/^(السبت|الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة)$/, (m, d) => tr(d)],
+  [/^([\u0600-\u06FF ]+) · ([\u0600-\u06FF ]+)$/, (m, a, b) => `${tr(a)} · ${tr(b)}`],
+  [/^([\u0600-\u06FF ]+) — ([\u0600-\u06FF ]+)$/, (m, a, b) => `${tr(a)} — ${tr(b)}`],
+  [/^([\u0600-\u06FF ]+) (\d{1,2}:\d{2})$/, (m, a, time) => `${tr(a)} ${time}`],
+  [/^(\d{1,2}:\d{2}) · ([\u0600-\u06FF ]+)$/, (m, time, a) => `${time} · ${tr(a)}`],
+  [/^([\u0600-\u06FF ]+) — (\d[\d ]{6,})$/, (m, name, phone) => `${tr(name)} — ${phone}`],
+];
+
+function matchPattern(text) {
+  for (const [re, rep] of PATTERNS) {
+    const m = text.match(re);
+    if (m) return text.replace(re, typeof rep === 'function' ? rep(...m) : rep);
+  }
+  return null;
+}
+
+const AR_RE = /[\u0600-\u06FF]/;
+
+function translateText(text) {
+  if (!text || !AR_RE.test(text)) return text;
+  const lead = (text.match(/^\s*/) || [''])[0];
+  const trail = (text.match(/\s*$/) || [''])[0];
+  const core = text.trim().replace(/\u00a0/g, ' ').replace(/\s+/g, ' ');
+  if (!core) return text;
+  if (DICT[core]) return lead + DICT[core] + trail;
+  const pat = matchPattern(core);
+  if (pat) return lead + pat + trail;
+  return text;
+}
+
+const ATTRS = ['title', 'placeholder', 'alt', 'aria-label', 'data-label', 'value'];
+
+function translateAttrs(tag) {
+  return tag.replace(/\s(title|placeholder|alt|aria-label|data-label|value)="([^"]*)"/g, (m, name, val) => {
+    if (!AR_RE.test(val)) return m;
+    return ` ${name}="${translateText(val)}"`;
+  });
+}
+
+// Add data-label to every td so tables can become stacked cards on phones.
+function labelTables(html) {
+  return html.replace(/<table\b[^>]*>[\s\S]*?<\/table>/g, (table) => {
+    const heads = [...table.matchAll(/<th\b[^>]*>([\s\S]*?)<\/th>/g)].map((m) =>
+      m[1].replace(/<[^>]+>/g, '').trim());
+    if (!heads.length) return table;
+    let rowIndex = 0;
+    return table.replace(/<tbody\b[^>]*>([\s\S]*?)<\/tbody>/g, (body, inner) => {
+      const rows = inner.replace(/<tr\b[^>]*>([\s\S]*?)<\/tr>/g, (tr, cells) => {
+        let i = 0;
+        const newCells = cells.replace(/<td\b([^>]*)>/g, (m, attrs) => {
+          const label = heads[i++] || '';
+          if (!label || /data-label=/.test(attrs)) return m;
+          return `<td${attrs} data-label="${label}">`;
+        });
+        rowIndex++;
+        return `<tr${tr.match(/^<tr\b([^>]*)>/)[1]}>${newCells}</tr>`;
+      });
+      return `<tbody${body.match(/^<tbody\b([^>]*)>/)[1]}>${rows}</tbody>`;
+    });
+  });
+}
+
+// Translate every text node and the user-facing attributes; leaves markup intact.
+export function localize(html, lang = current) {
+  if (lang !== EN) return labelTables(html);
+  const out = html
+    .replace(/<script\b[\s\S]*?<\/script>/g, (m) => m)
+    .replace(/>([^<]+)</g, (m, text) => `>${translateText(text)}<`)
+    .replace(/<[^>]+>/g, (tag) => translateAttrs(tag));
+  return labelTables(out);
+}
+
+export function t(key) {
+  if (current === EN) return DICT[key] ?? key;
+  return key;
+}
+
+// Reverse map for the audit script: every Arabic string still visible in EN mode.
+export function untranslated(html) {
+  const found = new Set();
+  html.replace(/>([^<]+)</g, (m, text) => {
+    if (AR_RE.test(text)) found.add(text.trim().slice(0, 80));
+    return m;
+  });
+  html.replace(/\s(title|placeholder|alt|aria-label|data-label)="([^"]*)"/g, (m, name, val) => {
+    if (AR_RE.test(val)) found.add(`[${name}] ${val.slice(0, 60)}`);
+    return m;
+  });
+  return [...found];
+}
+

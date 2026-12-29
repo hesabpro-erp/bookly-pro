@@ -1,4 +1,5 @@
 import { getSetting } from '../db.js';
+import { getLang, isEn, localize } from '../i18n.js';
 
 export function esc(value) {
   return String(value ?? '')
@@ -10,8 +11,9 @@ export function esc(value) {
 }
 
 export function doc({ title, description = '', body, bodyClass = '', head = '' }) {
-  return `<!doctype html>
-<html lang="ar" dir="rtl">
+  const en = isEn();
+  const html = `<!doctype html>
+<html lang="${en ? 'en' : 'ar'}" dir="${en ? 'ltr' : 'rtl'}">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -22,10 +24,13 @@ export function doc({ title, description = '', body, bodyClass = '', head = '' }
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 ${head}
 </head>
-<body class="${esc(bodyClass)}">
+<body class="${esc(bodyClass)}${en ? ' lang-en' : ''}">
 ${body}
 </body>
 </html>`;
+  // Localize the finished document, not the pieces: interpolated strings are
+  // translated as they end up on the page.
+  return localize(html, getLang());
 }
 
 

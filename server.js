@@ -12,6 +12,7 @@ import { doc } from './src/views/layout.js';
 import * as admin from './src/views/admin.js';
 import { providerAppPage, customerAppPage } from './src/views/mobile.js';
 import { todayIso } from './src/format.js';
+import { setLang, getLang } from './src/i18n.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -40,6 +41,13 @@ function parseCookies(header = '') {
     if (idx > -1) out[part.slice(0, idx).trim()] = decodeURIComponent(part.slice(idx + 1).trim());
   }
   return out;
+}
+
+function resolveLang(req, url) {
+  const q = url && url.searchParams.get('lang');
+  const cookie = parseCookies(req.headers.cookie || '').lang;
+  setLang(q || cookie || 'ar');
+  return getLang();
 }
 
 function currentUser(req) {
@@ -137,6 +145,7 @@ const server = http.createServer(async (req, res) => {
   const pathname = decodeURIComponent(url.pathname);
   const msg = url.searchParams.get('msg') || '';
   const err = url.searchParams.get('err') || '';
+  resolveLang(req, url);
 
   if (pathname === '/api/health') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -145,6 +154,15 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (serveStatic(req, res, pathname)) return;
+
+  if (pathname.startsWith('/lang/')) {
+    const code = pathname.slice('/lang/'.length) === 'en' ? 'en' : 'ar';
+    const next = url.searchParams.get('next') || '/';
+    const safe = next.startsWith('/') && !next.startsWith('//') ? next : '/';
+    res.writeHead(302, { Location: safe, 'Set-Cookie': `lang=${code}; Path=/; Max-Age=31536000; SameSite=Lax` });
+    res.end();
+    return;
+  }
 
   const user = currentUser(req);
 
