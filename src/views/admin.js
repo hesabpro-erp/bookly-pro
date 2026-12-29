@@ -4,7 +4,7 @@ import {
   REMINDER_CHANNEL, REMINDER_STATUS, REVIEW_STATUS, WAITLIST_STATUS, WAITLIST_WINDOW,
   MESSAGE_CHANNEL, MESSAGE_STATUS, label,
 } from '../enums.js';
-import { money, num, arDateTime, arDayMonth, arWeekday, arClock, todayIso } from '../format.js';
+import { money, num, arDateTime, arDayMonth, arWeekday, arClock, todayIso, arCount } from '../format.js';
 
 const GREEN = ['completed', 'paid', 'published', 'sent', 'converted', 'confirmed'];
 const AMBER = ['waiting', 'pending', 'scheduled', 'deposit'];
@@ -299,7 +299,7 @@ export function bookingPage({ user, upcoming, stats, services, providers, flash,
 export function paymentsPage({ user, payments, summary, flash, pagination = null }) {
   const content = `
   <div class="kpi-grid">
-    ${kpi('عربون محصّل', money(summary.deposits), `${num(summary.depositCount)} حجز دفع عربون`, 'up')}
+    ${kpi('عربون محصّل', money(summary.deposits), `${arCount(summary.depositCount, 'حجز واحد دفع عربون', 'حجزين دفعوا عربون', 'حجوزات دفعوا عربون', 'حجز دفع عربون')}`, 'up')}
     ${kpi('مدفوع اليوم', money(summary.todayPaid), 'عربون ودفعات')}
     ${kpi('إجمالي المدفوعات', money(summary.total), 'من بداية التشغيل')}
   </div>
@@ -408,7 +408,7 @@ export function waitlistPage({ user, rows, stats, flash, pagination = null }) {
   </div>
 
   <div class="card">
-    <div class="card-head"><h3>قائمة الانتظار</h3><span class="muted">${pagination ? `${esc('عرض')} ${esc(num(rows.length))} ${esc('من')} ${esc(num(pagination.total))} ${esc('طلب')}` : `${esc(num(stats.total))} طلب`}</span></div>
+    <div class="card-head"><h3>قائمة الانتظار</h3><span class="muted">${pagination ? `${esc('عرض')} ${esc(num(rows.length))} ${esc('من')} ${esc(num(pagination.total))}` : `${esc(num(stats.total))} طلب`}</span></div>
     <div class="table-wrap">
       <table class="data">
         <thead><tr><th>العميل</th><th>الخدمة</th><th>مقدم الخدمة</th><th>اليوم المطلوب</th><th>الفترة</th><th>الحالة</th><th></th></tr></thead>
@@ -450,7 +450,7 @@ export function remindersPage({ user, rows, stats, flash, pagination = null }) {
   </div>
 
   <div class="card">
-    <div class="card-head"><h3>التذكيرات</h3><span class="muted">${pagination ? `${esc('عرض')} ${esc(num(rows.length))} ${esc('من')} ${esc(num(pagination.total))} ${esc('تذكير')}` : 'بتتبعت قبل الموعد بيوم'}</span></div>
+    <div class="card-head"><h3>التذكيرات</h3><span class="muted">${pagination ? `${esc('عرض')} ${esc(num(rows.length))} ${esc('من')} ${esc(num(pagination.total))}` : 'بتتبعت قبل الموعد بيوم'}</span></div>
     <div class="table-wrap">
       <table class="data">
         <thead><tr><th>العميل</th><th>الخدمة</th><th>الموعد</th><th>القناة</th><th>وقت الإرسال</th><th>الحالة</th><th></th></tr></thead>
@@ -488,12 +488,12 @@ export function reviewsPage({ user, rows, stats, flash, pagination = null }) {
   const content = `
   <div class="kpi-grid">
     ${kpi('متوسط التقييم', String(stats.avg_rating), 'من كل التقييمات')}
-    ${kpi('تقييمات 5 نجوم', num(stats.five), `من ${num(stats.total)} تقييم`)}
+    ${kpi('تقييمات 5 نجوم', num(stats.five), 'من كل التقييمات')}
     ${kpi('تقييمات معلقة', num(stats.pending), 'محتاجة موافقة', 'down')}
   </div>
 
   <div class="card">
-    <div class="card-head"><h3>تقييمات العملاء</h3><span class="muted">${pagination ? `${esc('عرض')} ${esc(num(rows.length))} ${esc('من')} ${esc(num(pagination.total))} ${esc('تقييم')}` : `آخر ${esc(num(rows.length))} تقييم`}</span></div>
+    <div class="card-head"><h3>تقييمات العملاء</h3><span class="muted">${pagination ? `${esc('عرض')} ${esc(num(rows.length))} ${esc('من')} ${esc(num(pagination.total))}` : `آخر ${esc(num(rows.length))} تقييم`}</span></div>
     ${rows
       .map(
         (r) => `<div class="msg-row">
@@ -526,7 +526,7 @@ export function reportsPage({ user, series, byService, byProvider, sources, stat
   <div class="kpi-grid">
     ${kpi('حجوزات 14 يوم', num(series.reduce((a, s) => a + s.total, 0)), 'كل الفروع')}
     ${kpi('إيراد اليوم', money(kpis.revenueToday), 'من الحجوزات المكتملة')}
-    ${kpi('التقييم العام', kpis.rating, `${num(kpis.customers)} عميل مسجل`)}
+    ${kpi('التقييم العام', kpis.rating, `${arCount(kpis.customers, 'عميل واحد مسجل', 'عميلين مسجلين', 'عملاء مسجلين', 'عميل مسجل')}`)}
   </div>
 
   <div class="card">
@@ -541,7 +541,7 @@ export function reportsPage({ user, series, byService, byProvider, sources, stat
         .map(
           (s) => `<div style="padding:10px 0;border-bottom:1px solid #f1f5f9">
           <div style="display:flex;justify-content:space-between;font-size:14px">
-            <span>${esc(s.name)} <span class="cell-muted">· ${esc(num(s.bookings))} حجز</span></span>
+            <span>${esc(s.name)} <span class="cell-muted">· ${esc(arCount(s.bookings, 'حجز واحد', 'حجزين', 'حجوزات', 'حجز'))}</span></span>
             <b>${esc(money(s.revenue))}</b>
           </div>
           <div class="progress" style="margin-top:7px"><i style="width:${Math.round((s.revenue / maxService) * 100)}%"></i></div>
@@ -554,7 +554,7 @@ export function reportsPage({ user, series, byService, byProvider, sources, stat
       <div class="card-head"><h3>الإيراد حسب مقدم الخدمة</h3></div>
       ${byProvider
         .map(
-          (p) => `<div class="stat-line"><span>${esc(p.name)} <span class="cell-muted">· ${esc(num(p.bookings))} حجز</span></span><b>${esc(money(p.revenue))}</b></div>`
+          (p) => `<div class="stat-line"><span>${esc(p.name)} <span class="cell-muted">· ${esc(arCount(p.bookings, 'حجز واحد', 'حجزين', 'حجوزات', 'حجز'))}</span></span><b>${esc(money(p.revenue))}</b></div>`
         )
         .join('\n      ')}
       <div class="card-head" style="margin-top:18px"><h3>مصادر الحجز</h3></div>

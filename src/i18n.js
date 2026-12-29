@@ -27,7 +27,35 @@ const AR_MONTHS = ['يناير','فبراير','مارس','أبريل','مايو
 const CHANNEL = { 'اتصال': 'Call', 'واتساب': 'WhatsApp', 'الموقع': 'Website' };
 const ARW = '[\u0600-\u06FF][\u0600-\u06FF ]*';
 
+const NUM_UNITS = {
+  'فاتورة': 'invoices',
+  'فواتير': 'invoices',
+  'موعد': 'appointments',
+  'مواعيد': 'appointments',
+  'زيارة': 'visits',
+  'زيارات': 'visits',
+  'طلب': 'requests',
+  'طلبات': 'requests',
+  'رسالة': 'messages',
+  'رسائل': 'messages',
+  'حساب': 'accounts',
+  'حسابات': 'accounts',
+  'حجز': 'bookings',
+  'حجوزات': 'bookings',
+  'تقييم': 'reviews',
+  'تقييمات': 'reviews',
+  'عميل مسجل': 'registered customers',
+  'عملاء مسجلين': 'registered customers',
+  'تحليل معملي': 'lab tests',
+  'تحاليل معملية': 'lab tests',
+};
+
 export const PATTERNS = [
+  // a count at the end of a heading, and a count with a leading separator
+  [/^(.+) — عرض (\d+) من (\d+)$/, (m, head, shown, total) => `${tr(head)} — Showing ${shown} of ${total}`],
+  [/^· (\d+) (حجوزات|حجز|تقييمات|تقييم|زيارات|زيارة|مواعيد|موعد|طلبات|طلب)$/, (m, n, unit) => `· ${n} ${NUM_UNITS[unit]}`],
+  // a number next to a noun: Arabic picks the noun form from the number, English does not
+  [/^(\d+) (تحاليل معملية|عملاء مسجلين|تحليل معملي|عميل مسجل|تقييمات|فاتورة|فواتير|مواعيد|زيارات|حسابات|حجوزات|زيارة|طلبات|رسالة|رسائل|تقييم|موعد|حساب|طلب|حجز)$/, (m, n, unit) => `${n} ${NUM_UNITS[unit]}`],
   // count lines and pager text: "عرض 30 من 773", "عرض 20 من 240 تقييم", and the same
   // phrase at the end of a longer line
   [/^عرض (\d+) من (\d+)$/, (m, shown, total) => `Showing ${shown} of ${total}`],
@@ -184,6 +212,11 @@ PATTERNS.unshift(
   [/^(.+) — (\d+) مقدمي خدمة$/, (m, a, n) => `${tr(a)} — ${n} providers`],
 );
 PATTERNS.unshift(
+  // count lines: a heading with a count, and a count with a leading separator
+  [/^(.+) — عرض (\d+) من (\d+)$/, (m, head, shown, total) => `${tr(head)} — Showing ${shown} of ${total}`],
+  [/^· (\d+) (حجوزات|حجز|تقييمات|تقييم|زيارات|زيارة|مواعيد|موعد|طلبات|طلب)$/, (m, n, unit) => `· ${n} ${NUM_UNITS[unit]}`],
+);
+PATTERNS.unshift(
   [/^(\d+) سنة خبرة$/, (m, n) => `${n} years experience`],
   [/^(\d+) حجز · (\d+) مقدم خدمة$/, (m, a, b) => `${a} bookings · ${b} providers`],
   [/^· (\d+) حجز$/, (m, n) => `· ${n} bookings`],
@@ -211,4 +244,11 @@ PATTERNS.unshift(
 PATTERNS.unshift(
   [/^تم حجز (.+) لـ (.+) بإجمالي ([\d,]+) ج$/, (m, svc, name, amount) => `Booked ${tr(svc)} for ${name} for ${amount} EGP`],
   [/^تم حجز (.+) — العربون ([\d,]+) ج$/, (m, svc, amount) => `Booked ${tr(svc)} — deposit ${amount} EGP`],
+);
+
+// Last word on the count line: these run before every generic pattern above, so a heading
+// with a count is never half translated.
+PATTERNS.unshift(
+  [/^(.+) — عرض (\d+) من (\d+)$/, (m, head, shown, total) => `${tr(head)} — Showing ${shown} of ${total}`],
+  [/^· (\d+) (حجوزات|حجز|تقييمات|تقييم|زيارات|زيارة|مواعيد|موعد|طلبات|طلب)$/, (m, n, unit) => `· ${n} ${NUM_UNITS[unit]}`]
 );
