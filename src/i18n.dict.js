@@ -328,4 +328,5 @@ export default {
   'المرجع': 'Reference',
   'لو رفضت الحجز، الوقت يرجع متاح للعملاء تاني، والعميل بيوصله إشعار بالإلغاء. الخطوة دي مش ممكن التراجع عنها.': 'If you decline, the slot goes back on sale and the customer is told the booking was cancelled. This cannot be undone.',
   'رفض الحجز نهائيًا': 'Decline this booking',
+  'الخدمة غير موجودة': 'Service not found',
 };
