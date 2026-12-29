@@ -139,10 +139,34 @@ PATTERNS.unshift(
 );
 PATTERNS.unshift(
   [/^(.+) · (\d+) حجز$/, (m, a, n) => `${a} · ${n} bookings`],
-  [/^(.+) — ([\u0600-\u06FF ]+)$/, (m, a, b) => `${a} — ${tr(b)}`],
+  [/^(.+?) — ([\u0600-\u06FF ]+)$/, (m, a, b) => `${tr(a)} — ${tr(b)}`],
   [/^(.+) · ([\u0600-\u06FF ]+) ·$/, (m, a, b) => `${a} · ${tr(b)} ·`],
 );
 PATTERNS.unshift(
-  [/^(.+) · ([^·]+) ·$/, (m, a, b) => `${tr(a)} · ${tr(b)} ·`],
+  [/^(.+?) · ([^·]+) ·$/, (m, a, b) => `${tr(a)} · ${tr(b)} ·`],
   [/^(.+) — (\d+) مقدمي خدمة$/, (m, a, n) => `${tr(a)} — ${n} providers`],
+);
+PATTERNS.unshift(
+  [/^(\d+) سنة خبرة$/, (m, n) => `${n} years experience`],
+  [/^(\d+) حجز · (\d+) مقدم خدمة$/, (m, a, b) => `${a} bookings · ${b} providers`],
+  [/^· (\d+) حجز$/, (m, n) => `· ${n} bookings`],
+  [/^(\d+) حجز دفع عربون$/, (m, n) => `${n} bookings with a deposit`],
+  [/^([\d,]+) (حساب|طلب|عميل مسجل|تقييم)$/, (m, n, unit) => `${n} ${{ 'حساب': 'accounts', 'طلب': 'requests', 'عميل مسجل': 'registered customers', 'تقييم': 'reviews' }[unit]}`],
+  [/^(\d+) عميل مسجل$/, (m, n) => `${n} registered customers`],
+  [/^من (\d+) تقييم$/, (m, n) => `from ${n} reviews`],
+  [/^حجوزات اليوم — (\d+)$/, (m, n) => `Today's bookings — ${n}`],
+  [/^([\u0600-\u06FF ]+) · (\d+) دقيقة$/, (m, a, n) => `${tr(a)} · ${n} minutes`],
+  [/^([\u0600-\u06FF ]+) — (\d+) EGP$/, (m, a, n) => `${tr(a)} — ${n} EGP`],
+  [/^([\u0600-\u06FF ]+) — (.+)$/, (m, a, b) => `${tr(a)} — ${tr(b)}`],
+  [/^([\u0600-\u06FF ]+) · (.+)$/, (m, a, b) => `${tr(a)} · ${tr(b)}`],
+  [/^— (.+)$/, (m, x) => `— ${tr(x)}`],
+  [/^(.+?) · ([\u0600-\u06FF ]+)$/, (m, a, b) => `${tr(a)} · ${tr(b)}`],
+);
+PATTERNS.unshift(
+  [/^إجمالي ([\d,]+)$/, (m, n) => `Total ${n}`],
+  [/^(\d+) طلبات في الانتظار$/, (m, n) => `${n} requests waiting`],
+);
+// Trailing-separator form runs first, so the generic "a · b" pattern cannot swallow the dash.
+PATTERNS.unshift(
+  [/^(.+?) · ([\u0600-\u06FF ]+) ·$/, (m, a, b) => `${tr(a)} · ${tr(b)} ·`],
 );
