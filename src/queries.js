@@ -266,6 +266,12 @@ export function providerPortal(providerId) {
     "SELECT count(*) AS n FROM bookings WHERE provider_id = ? AND status = 'في الانتظار'",
     providerId
   ).n;
+  const oldestPending = one(
+    `SELECT b.*, c.name AS customer, s.name AS service FROM bookings b
+     JOIN customers c ON c.id = b.customer_id JOIN services s ON s.id = b.service_id
+     WHERE b.provider_id = ? AND b.status = 'في الانتظار' ORDER BY b.day, b.time LIMIT 1`,
+    providerId
+  );
   const nextUp = all(
     `SELECT b.*, c.name AS customer, s.name AS service FROM bookings b
      JOIN customers c ON c.id = b.customer_id JOIN services s ON s.id = b.service_id
@@ -274,7 +280,7 @@ export function providerPortal(providerId) {
     providerId,
     isoDay(0)
   );
-  return { provider, today, earnings, clients, pending, nextUp };
+  return { provider, today, earnings, clients, pending, nextUp, oldestPending };
 }
 
 // ---- customer app ----

@@ -127,7 +127,7 @@ const NAV = [
   ['/app/calendar', 'الكالندر'],
   ['/app/booking', 'الحجوزات'],
   ['/app/payments', 'الدفع والعربون'],
-  ['/app/reschedule', 'إعادة الجدولة والإلغاء'],
+  ['/app/reschedule', 'الإلغاء'],
   ['/app/waitlist', 'قائمة الانتظار'],
   ['/app/reminders', 'التذكيرات'],
   ['/app/reviews', 'التقييمات'],

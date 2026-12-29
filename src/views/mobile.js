@@ -52,7 +52,7 @@ export function providerAppPage({ user, portal, act = '', flash = '', error = ''
           (b) => `<div class="m-slot"><span class="t">${esc(b.time)}</span><span>${esc(b.customer)} — ${esc(b.service)}</span></div>`
         )
         .join('')}
-      <a class="m-note" href="/m/provider">رجوع</a>`;
+      <a class="m-note" href="/m/provider">${esc('رجوع')}</a>`;
   } else if (act === 'clients') {
     body = `${note}
       <div class="m-row"><span>عملاء مقدم الخدمة</span><span>${esc(num(portal.clients))}</span></div>
@@ -60,16 +60,24 @@ export function providerAppPage({ user, portal, act = '', flash = '', error = ''
         .slice(0, 4)
         .map((b) => `<div class="m-row"><span>${esc(b.customer)}</span><span style="color:#be123c;font-weight:700">${esc(b.time)}</span></div>`)
         .join('')}
-      <a class="m-note" href="/m/provider">رجوع</a>`;
+      <a class="m-note" href="/m/provider">${esc('رجوع')}</a>`;
   } else {
     body = `${note}
       <div class="m-row"><span>حجوزات اليوم</span><span>${esc(num(portal.today.length))}</span></div>
       <a class="m-row" href="/m/provider?act=schedule"><span>جدولي</span></a>
       <a class="m-row" href="/m/provider?act=clients"><span>العملاء</span></a>
       <div class="m-row"><span>أرباحي</span><span>${esc(money(portal.earnings))}</span></div>
+      ${
+        portal.oldestPending
+          ? `<div class="m-card-note">${esc('حجز في الانتظار')} · ${esc(portal.oldestPending.customer)} · ${esc(arDayMonth(portal.oldestPending.day))} · ${esc(arClock(portal.oldestPending.time))}</div>
       <form method="post" action="/m/provider/accept">
         <button class="m-btn" type="submit">قبول الحجز</button>
-      </form>`;
+      </form>
+      <a class="m-btn m-btn-ghost" href="/m/provider/decline">${esc('رفض الحجز')}</a>`
+          : `<form method="post" action="/m/provider/accept">
+        <button class="m-btn" type="submit">قبول الحجز</button>
+      </form>`
+      }`;
   }
 
   return shell({
@@ -143,6 +151,29 @@ export function customerAppPage({ user, portal, act = '', flash = '', error = ''
     subtitle: `${user.name} · ${user.job_title}`,
     body,
     tabs: TABS('home', '/m/customer'),
+    user,
+  });
+}
+
+// A provider who cannot take the booking needs a way to say so, and the slot has to
+// come back. Confirmation first, then the POST, in the same shape as every other
+// destructive action in the app.
+export function providerDeclinePage({ user, booking, error = '' }) {
+  const body = `<div class="m-card-note">${error ? esc(error) : ''}</div>
+    <div class="m-row"><span>${esc('العميل')}</span><span>${esc(booking.customer)}</span></div>
+    <div class="m-row"><span>${esc('الموعد')}</span><span>${esc(arDayMonth(booking.day))} · ${esc(arClock(booking.time))}</span></div>
+    <div class="m-row"><span>${esc('المرجع')}</span><span dir="ltr">${esc(booking.reference)}</span></div>
+    <p class="m-note">${esc('لو رفضت الحجز، الوقت يرجع متاح للعملاء تاني، والعميل بيوصله إشعار بالإلغاء. الخطوة دي مش ممكن التراجع عنها.')}</p>
+    <form method="post" action="/m/provider/decline">
+      <input type="hidden" name="id" value="${booking.id}" />
+      <button class="m-btn m-btn-danger" type="submit">${esc('رفض الحجز نهائيًا')}</button>
+    </form>
+    <a class="m-note" href="/m/provider">${esc('رجوع')}</a>`;
+  return shell({
+    title: 'رفض الحجز',
+    subtitle: `${user.name} · ${user.job_title}`,
+    body,
+    tabs: TABS('home', '/m/provider'),
     user,
   });
 }

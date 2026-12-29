@@ -10,7 +10,7 @@ import { landingPage } from './src/views/landing.js';
 import { loginPage } from './src/views/login.js';
 import { doc } from './src/views/layout.js';
 import * as admin from './src/views/admin.js';
-import { providerAppPage, customerAppPage } from './src/views/mobile.js';
+import { providerAppPage, customerAppPage, providerDeclinePage } from './src/views/mobile.js';
 import { todayIso } from './src/format.js';
 import { setLang, getLang } from './src/i18n.js';
 
@@ -482,6 +482,47 @@ const server = http.createServer(async (req, res) => {
       }
       run("UPDATE bookings SET status = 'مؤكد' WHERE id = ?", pending.id);
       redirect(res, `/m/provider?msg=${encodeURIComponent(`تم قبول حجز ${pending.customer} — ${pending.reference}`)}`);
+      return;
+    }
+
+    if (pathname === '/m/provider/decline' && req.method === 'GET') {
+      if (!user) return redirect(res, '/login?next=/m/provider');
+      if (!['admin', 'staff'].includes(user.role)) return redirect(res, homeFor(user));
+      const providerId = user.provider_id || 1;
+      const pending = one(
+        "SELECT b.*, c.name AS customer FROM bookings b JOIN customers c ON c.id = b.customer_id WHERE b.provider_id = ? AND b.status = 'في الانتظار' ORDER BY b.day, b.time LIMIT 1",
+        providerId
+      );
+      if (!pending) {
+        redirect(res, `/m/provider?err=${encodeURIComponent('مفيش حجوزات في الانتظار دلوقتي')}`);
+        return;
+      }
+      sendHtml(res, providerDeclinePage({ user, booking: pending, error: err }));
+      return;
+    }
+
+    if (pathname === '/m/provider/decline' && req.method === 'POST') {
+      if (!user) return redirect(res, '/login');
+      if (!['admin', 'staff'].includes(user.role)) return redirect(res, homeFor(user));
+      const providerId = user.provider_id || 1;
+      const body = await readBody(req);
+      const id = Number(body.get('id'));
+      const booking = one(
+        "SELECT b.*, c.name AS customer FROM bookings b JOIN customers c ON c.id = b.customer_id WHERE b.id = ? AND b.provider_id = ?",
+        id,
+        providerId
+      );
+      if (!booking) {
+        redirect(res, `/m/provider?err=${encodeURIComponent('الحجز مش موجود')}`);
+        return;
+      }
+      if (booking.status !== 'في الانتظار') {
+        redirect(res, `/m/provider?err=${encodeURIComponent('الحجز ده اتحدد خلاص، مش ممكن يترفض')}`);
+        return;
+      }
+      // cancelling frees the slot: the conflict guard ignores cancelled bookings
+      run("UPDATE bookings SET status = 'ملغي' WHERE id = ?", id);
+      redirect(res, `/m/provider?msg=${encodeURIComponent(`تم رفض حجز ${booking.customer} — ${booking.reference}، والوقت رجع متاح`)}`);
       return;
     }
 

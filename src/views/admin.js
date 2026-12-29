@@ -17,20 +17,24 @@ function kpi(label, value, hint = '', tone = '') {
   }</div>`;
 }
 
-function chart(series, { height = 300, captions = false } = {}) {
+// Three dated marks only, from the same helper the tooltip uses; no value on a bar
+// unless that bar carries one of the marks.
+function chart(series, { height = 300, captions = true } = {}) {
   const max = Math.max(...series.map((s) => s.total), 1);
+  const mid = Math.floor((series.length - 1) / 2);
+  const label = (s) => arDayMonth(s.day);
   return `<div class="chart" style="height:${height}px">
     ${series
-      .map((s, i) => {
+      .map((s) => {
         const h = Math.max(6, Math.round((s.total / max) * 100));
         return `<div class="col">
-          <div class="val">${esc(num(s.total))}</div>
-          <div class="bar bar-teal" style="height:${h}%" title="${esc(arDayMonth(s.day))} · ${esc(num(s.total))} حجز"></div>${i % 2 === 0 ? `<div class="cap">${esc(arDayMonth(s.day))}</div>` : '<div class="cap"></div>'}
-          ${captions ? `<div class="cap">${esc(arDayMonth(s.day))}</div>` : ''}
+          <div class="bar bar-teal" style="height:${h}%" title="${esc(label(s))} · ${esc(num(s.total))} حجز"></div>
         </div>`;
       })
       .join('\n    ')}
-  </div>`;
+  </div>
+  ${captions && series.length ? `<div class="mini-axis"><span>${esc(label(series[0]))}</span><span>${esc(label(series[mid]))}</span><span>${esc(label(series[series.length - 1]))}</span></div>
+  <div class="chart-legend"><span class="dot"></span>${esc('حجوزات')}</div>` : ''}`;
 }
 
 export function dashboardPage({ user, kpis, series, featured, upcoming = [], flash }) {
