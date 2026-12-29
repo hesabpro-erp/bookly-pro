@@ -73,4 +73,5 @@ export default {
   'عمر مصطفى': 'Omar Mostafa',
   'نور الشاذلي': 'Nour Elshazly',
   'أحمد فتحي': 'Ahmed Fathy',
+  'منى ناصر': 'Mona Nasser',
 };
