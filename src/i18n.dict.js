@@ -308,4 +308,5 @@ export default {
   'ألغِ الحجز': 'Cancel the booking',
   'رجوع': 'Back',
   'حذف نهائيًا؟': 'Delete permanently?',
+  'كل الحجوزات': 'All bookings',
 };
