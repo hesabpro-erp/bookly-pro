@@ -1,7 +1,3 @@
+data/
 node_modules/
-data/*.db
-data/*.db-shm
-data/*.db-wal
-.DS_Store
-*.log
-shots/
+docs/screenshots/
