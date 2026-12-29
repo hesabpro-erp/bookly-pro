@@ -1,4 +1,5 @@
 import { one, all } from './db.js';
+import { money } from './format.js';
 import { isoDay } from './seed.js';
 
 export function todayKpis() {
@@ -36,7 +37,7 @@ export function dailySeries(days = 14) {
 export function featuredServices() {
   return all('SELECT * FROM services ORDER BY id LIMIT 4').map((s) => ({
     title: s.name,
-    sub: `${s.price} ج`,
+    sub: money(s.price),
     price: s.price,
     img: s.photo,
     href: '/app/catalog',

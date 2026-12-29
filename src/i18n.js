@@ -126,3 +126,23 @@ export function untranslated(html) {
   return [...found];
 }
 
+// Seeded-data combinations and counted strings. Anchored at both ends.
+PATTERNS.unshift(
+  [/^· (.+)$/, (m, x) => `· ${tr(x)}`],
+  [/^([\u0600-\u06FF ]+) · ([\u0600-\u06FF ]+) ·$/, (m, a, b) => `${tr(a)} · ${tr(b)} ·`],
+  [/^(\d+) حجز مكتمل النهاردة · (\d+) طلب في الانتظار$/, (m, a, b) => `${a} bookings completed today · ${b} requests waiting`],
+  [/^إجمالي ([\d,]+) حجز$/, (m, n) => `Total ${n} bookings`],
+  [/^(\d+) (يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر) · (\d+) حجز$/, (m, d, mon, n) =>
+    `${d} ${MONTH_EN[AR_MONTHS.indexOf(mon)]} · ${n} bookings`],
+  [/^(\d+) حجز$/, (m, n) => `${n} bookings`],
+  [/^(السبت|الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة) (\d+) (ص|م)$/, (m, d, h, ap) => `${tr(d)} ${h} ${ap === 'ص' ? 'am' : 'pm'}`],
+);
+PATTERNS.unshift(
+  [/^(.+) · (\d+) حجز$/, (m, a, n) => `${a} · ${n} bookings`],
+  [/^(.+) — ([\u0600-\u06FF ]+)$/, (m, a, b) => `${a} — ${tr(b)}`],
+  [/^(.+) · ([\u0600-\u06FF ]+) ·$/, (m, a, b) => `${a} · ${tr(b)} ·`],
+);
+PATTERNS.unshift(
+  [/^(.+) · ([^·]+) ·$/, (m, a, b) => `${tr(a)} · ${tr(b)} ·`],
+  [/^(.+) — (\d+) مقدمي خدمة$/, (m, a, n) => `${tr(a)} — ${n} providers`],
+);

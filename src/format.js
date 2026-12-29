@@ -1,3 +1,5 @@
+import { isEn } from './i18n.js';
+
 const MONTHS = [
   'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
   'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
@@ -8,14 +10,15 @@ const DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربع�
 const nf = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
 const nf2 = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-export function money(value, currency = 'ج') {
+// Currency is formatted from the value, never looked up in the dictionary.
+export function money(value, currency) {
   const n = Number(value || 0);
-  return `${nf.format(n)} ${currency}`;
+  return `${nf.format(n)} ${currency || (isEn() ? 'EGP' : 'ج')}`;
 }
 
-export function money2(value, currency = 'ج') {
+export function money2(value, currency) {
   const n = Number(value || 0);
-  return `${nf2.format(n)} ${currency}`;
+  return `${nf2.format(n)} ${currency || (isEn() ? 'EGP' : 'ج')}`;
 }
 
 export function num(value) {
@@ -36,16 +39,16 @@ export function isoDate(date) {
 
 export function arDate(input) {
   const d = new Date(input);
-  return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  return `${d.getDate()} ${months()[d.getMonth()]} ${d.getFullYear()}`;
 }
 
 export function arShortDate(input) {
   const d = new Date(input);
-  return `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+  return `${d.getDate()} ${months()[d.getMonth()]}`;
 }
 
 export function arDay(input) {
-  return DAYS[new Date(input).getDay()];
+  return days()[new Date(input).getDay()];
 }
 
 export function arDateTime(input) {
@@ -64,6 +67,11 @@ export function daysAgo(n) {
 
 export { MONTHS, DAYS };
 
+const MONTHS_EN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DAYS_EN = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const months = () => (isEn() ? MONTHS_EN : MONTHS);
+const days = () => (isEn() ? DAYS_EN : DAYS);
+
 export function todayIso(offset = 0) {
   const d = new Date();
   d.setHours(9, 0, 0, 0);
@@ -75,18 +83,18 @@ export function todayIso(offset = 0) {
 
 export function arDayMonth(iso) {
   const [y, m, d] = String(iso).split('-').map(Number);
-  return `${d} ${MONTHS[m - 1]}`;
+  return `${d} ${months()[m - 1]}`;
 }
 
 export function arWeekday(iso) {
   const [y, m, d] = String(iso).split('-').map(Number);
-  return DAYS[new Date(y, m - 1, d).getDay()];
+  return days()[new Date(y, m - 1, d).getDay()];
 }
 
 // 18:00 -> "6 م"
 export function arClock(time) {
   const [h, mm] = String(time).split(':').map(Number);
-  const suffix = h < 12 ? 'ص' : 'م';
+  const suffix = isEn() ? (h < 12 ? 'am' : 'pm') : (h < 12 ? 'ص' : 'م');
   const hour = h % 12 === 0 ? 12 : h % 12;
   return mm === 0 ? `${hour} ${suffix}` : `${hour}:${String(mm).padStart(2, '0')} ${suffix}`;
 }
