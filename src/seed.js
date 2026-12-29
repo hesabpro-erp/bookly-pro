@@ -378,7 +378,6 @@ export function seed() {
     ['currency', 'ج'],
     ['hours', 'يوميًا من 10 ص إلى 11 م'],
     ['address', '٤٤ شارع البرازيل، الزمالك، القاهرة'],
-    ['footer_note', 'بيانات تجريبية للعرض.'],
   ];
   for (const [k, v] of SETTINGS) insSetting.run(k, v);
 

@@ -90,7 +90,7 @@ export function publicNav({ active = '' } = {}) {
     </nav>
     <div class="nav-actions">
       ${langSwitch("/")}
-      <a class="btn" href="/login">اطلب عرضاً</a>
+      <a class="btn" href="/login">تسجيل الدخول</a>
     </div>
   </div>
 </header>`;

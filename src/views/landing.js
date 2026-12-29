@@ -150,7 +150,7 @@ export function landingPage({ kpis, series, featured }) {
         <h2>جاهز تستقبل حجوزات أونلاين؟</h2>
         <p>المنظومة بتتركب على بيانات مركزك، وفريقنا يجهّزها معاك ويخرّج فريقك عليها.</p>
       </div>
-      <a class="btn" href="/login">اطلب عرضاً</a>
+      <a class="btn" href="/login">تسجيل الدخول</a>
     </div>
   </section>
 </main>
