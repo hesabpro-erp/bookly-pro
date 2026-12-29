@@ -121,7 +121,7 @@ export function landingPage({ kpis, series, featured }) {
           .map((s, i) => {
             const max = Math.max(...series.map((x) => x.total), 1);
             const h = Math.max(8, Math.round((s.total / max) * 100));
-            return `<div class="col"><div class="val">${esc(num(s.total))}</div><div class="bar ${i % 2 === 0 ? 'bar-teal' : 'bar-blue'}" style="height:${h}%" title="${esc(arDayMonth(s.day))}"></div></div>`;
+            return `<div class="col"><div class="val">${esc(num(s.total))}</div><div class="bar bar-teal" style="height:${h}%" title="${esc(arDayMonth(s.day))}"></div></div>`;
           })
           .join('\n        ')}
       </div>

@@ -15,7 +15,7 @@ export default {
   'مكالمات': 'phone calls',
   'التقييم': 'Reviews',
   'حجز اليوم': "Today's bookings",
-  'عميل': 'Customer',
+  'عميل': 'Customers',
   'نظام سهل وسريع على الكمبيوتر والموبايل، بالعربي والإنجليزي.': 'A fast, simple system on desktop and mobile, in Arabic and English.',
   'رجوع للصفحة الرئيسية': 'Back to home',
   'ادخل بحسابك للوصول للوحة التحكم أو تطبيق الموبايل.': 'Sign in to reach the dashboard or the phone app.',

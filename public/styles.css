@@ -72,7 +72,7 @@ body {
   font-family: 'Tajawal', 'Noto Kufi Arabic', system-ui, -apple-system, 'Segoe UI', 'Noto Color Emoji', sans-serif;
   background: var(--bg);
   color: var(--ink);
-  direction: rtl;
+  direction: inherit;
   -webkit-font-smoothing: antialiased;
   font-size: 15px;
   line-height: 1.6;
@@ -755,7 +755,7 @@ textarea {
 
 .demo-btn {
   width: 100%;
-  text-align: right;
+  text-align: start;
   background: #f8fafc;
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -1096,7 +1096,7 @@ table.data {
 }
 
 table.data th {
-  text-align: right;
+  text-align: start;
   font-weight: 500;
   color: var(--muted);
   font-size: 12.5px;
@@ -2438,3 +2438,9 @@ body {
 .m-head-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .m-head .brand-lockup .wordmark { font-size: 15px; }
 .m-head .lang-switch { padding: 5px 9px; font-size: 12px; }
+
+/* chart: one colour, a legend, and readable ticks */
+.chart .cap { font-size: 10.5px; color: #7a6b70; white-space: nowrap; }
+.chart-legend { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; font-size: 12.5px; color: #7a6b70; }
+.chart-legend .dot { width: 10px; height: 10px; border-radius: 3px; background: #0f5c4d; display: inline-block; }
+@media (max-width: 1000px) { .chart .cap { display: none; } }

@@ -25,7 +25,7 @@ function chart(series, { height = 300, captions = false } = {}) {
         const h = Math.max(6, Math.round((s.total / max) * 100));
         return `<div class="col">
           <div class="val">${esc(num(s.total))}</div>
-          <div class="bar ${i % 2 === 0 ? 'bar-teal' : 'bar-blue'}" style="height:${h}%" title="${esc(arDayMonth(s.day))} · ${esc(num(s.total))} حجز"></div>
+          <div class="bar bar-teal" style="height:${h}%" title="${esc(arDayMonth(s.day))} · ${esc(num(s.total))} حجز"></div>${i % 2 === 0 ? `<div class="cap">${esc(arDayMonth(s.day))}</div>` : '<div class="cap"></div>'}
           ${captions ? `<div class="cap">${esc(arDayMonth(s.day))}</div>` : ''}
         </div>`;
       })
