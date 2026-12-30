@@ -252,3 +252,13 @@ PATTERNS.unshift(
   [/^(.+) — عرض (\d+) من (\d+)$/, (m, head, shown, total) => `${tr(head)} — Showing ${shown} of ${total}`],
   [/^· (\d+) (حجوزات|حجز|تقييمات|تقييم|زيارات|زيارة|مواعيد|موعد|طلبات|طلب)$/, (m, n, unit) => `· ${n} ${NUM_UNITS[unit]}`]
 );
+
+// Count + noun lines whose Arabic now agrees with the number in four ways: the
+// dual and the 3-to-10 plural have their own forms, so English needs a pattern
+// for each of them as well as for the singular.
+PATTERNS.unshift(
+  [/^([\d,]+) (حسابات|حساب|حسابان|حساب واحد)$/, (m, n) => `${n} accounts`],
+  [/^(\d+) حجز · مقدمان للخدمة$/, (m, n) => `${n} bookings · 2 providers`],
+  [/^(\d+) حجز · (\d+) مقدمو خدمة$/, (m, n, k) => `${n} bookings · ${k} providers`],
+  [/^(\d+) حجز · مقدم خدمة واحد$/, (m, n) => `${n} bookings · 1 provider`],
+);

@@ -589,7 +589,7 @@ export function adminPage({ user, settings, users, branches, flash }) {
     </div>
 
     <div class="card">
-      <div class="card-head"><h3>المستخدمون والصلاحيات</h3><span class="muted">${esc(num(users.length))} حساب</span></div>
+      <div class="card-head"><h3>المستخدمون والصلاحيات</h3><span class="muted">${esc(arCount(users.length, 'حساب واحد', 'حسابان', 'حسابات', 'حساب'))}</span></div>
       <div class="table-wrap">
         <table class="data">
           <thead><tr><th>المستخدم</th><th>البريد</th><th>الدور</th><th>يفتح</th></tr></thead>
@@ -610,7 +610,7 @@ export function adminPage({ user, settings, users, branches, flash }) {
       <div class="card-head" style="margin-top:18px"><h3>الفروع</h3></div>
       ${branches
         .map(
-          (b) => `<div class="stat-line"><span>${esc(b.name)} <span class="cell-muted">· ${esc(b.city)}</span></span><b>${esc(num(b.bookings))} حجز · ${esc(num(b.providers))} مقدم خدمة</b></div>`
+          (b) => `<div class="stat-line"><span>${esc(b.name)} <span class="cell-muted">· ${esc(b.city)}</span></span><b>${esc(num(b.bookings))} حجز · ${esc(arCount(b.providers, 'مقدم خدمة واحد', 'مقدمان للخدمة', 'مقدمو خدمة', 'مقدمو خدمة'))}</b></div>`
         )
         .join('\n      ')}
     </div>
