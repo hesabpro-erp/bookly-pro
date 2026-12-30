@@ -2545,3 +2545,7 @@ body {
 @media (min-width: 901px) {
   .table-wrap td[dir="ltr"], .table-wrap th[dir="ltr"] { overflow-wrap: anywhere; }
 }
+
+/* layout-fix: a sidebar row and the user chip stay on one line instead of wrapping */
+.side-nav a, .user-chip, .topbar .chip { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.side-nav a > *, .user-chip > * { min-width: 0; }
