@@ -2541,3 +2541,7 @@ body {
   .table-wrap table.data th.money, .table-wrap table.data td.money { white-space: nowrap; }
   .table-wrap .cell-strong, .table-wrap table.data .cell-strong { min-width: 0; }
 }
+/* layout-fix: an address or code in a table cell breaks instead of pushing the table 30px past its card */
+@media (min-width: 901px) {
+  .table-wrap td[dir="ltr"], .table-wrap th[dir="ltr"] { overflow-wrap: anywhere; }
+}
